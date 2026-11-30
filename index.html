@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portal Kelas Digital - XI TKJ 2</title>\
+    <title>Portal Kelas Digital - XI TKJ 2</title>
     <!-- Tailwind CSS v3 CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Plus Jakarta Sans & Inter -->
@@ -78,12 +78,12 @@
 
                 <!-- Action & Role Login Buttons -->
                 <div class="flex items-center gap-2 shrink-0">
-                    <!-- Tombol Refresh Data Manual -->
-                    <button id="btn-sync-now" onclick="syncFromFirebase(true)" title="Refresh data terbaru dari Firebase" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 active:scale-95">
+                    <!-- Tombol Sync / Refresh Data Manual -->
+                    <button id="btn-sync-now" onclick="syncFromFirebase(true)" title="Sync data terbaru dari Firebase" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 active:scale-95">
                         <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                         </svg>
-                        <span class="hidden md:inline">Refresh Data</span>
+                        <span class="hidden md:inline">Sync Data</span>
                     </button>
 
                     <!-- Tombol Login Pengedit -->
@@ -123,7 +123,7 @@
                     <span id="role-status-text">Peran Aktif: Pengunjung Publik</span>
                 </span>
                 <span id="role-permissions-desc" class="text-xs text-slate-600">
-                    Hak akses: <strong>Melihat Semua Info Kelas</strong> &amp; <strong>Tandai Tugas Selesai Pribadi</strong>.
+                    Hak akses: <strong>Melihat Semua Konten Kelas &amp; Kenang-Kenangan</strong> &amp; <strong>Tandai Tugas Selesai Pribadi</strong>.
                 </span>
             </div>
 
@@ -171,14 +171,14 @@
                         Kelas XI TKJ 2
                     </h1>
                     <p id="hero-class-desc" class="text-indigo-100/90 text-sm sm:text-base leading-relaxed mb-5">
-                        Portal informasi resmi kelas XI TKJ 2. Seluruh pengumuman penting, jadwal pelajaran produktif TKJ &amp; umum, daftar piket kebersihan, tugas/praktikum, serta struktur pengurus kelas tersinkronisasi real-time.
+                        Portal informasi resmi kelas XI TKJ 2. Seluruh pengumuman penting, jadwal pelajaran produktif TKJ &amp; umum, daftar piket kebersihan, tugas/praktikum, galeri kenang-kenangan, serta struktur pengurus kelas tersinkronisasi real-time.
                     </p>
                     <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm text-indigo-100">
                         <div class="flex items-center gap-2 bg-white/10 px-3.5 py-2 rounded-xl backdrop-blur-sm">
                             <span>Wali Kelas: <strong id="hero-homeroom" class="text-white">Bpk. Hendra Kusuma, S.Kom., M.T.</strong></span>
                         </div>
                         <div class="flex items-center gap-2 bg-white/10 px-3.5 py-2 rounded-xl backdrop-blur-sm">
-                            <span>Ruang / Lab: <strong id="hero-room" class="text-white">Lab Jaringan 2 &amp; R. XII-2</strong></span>
+                            <span>Ruang / Lab: <strong id="hero-room" class="text-white">Lab Jaringan 2 &amp; R. XI-TKJ2</strong></span>
                         </div>
                     </div>
                 </div>
@@ -194,8 +194,8 @@
                         <p id="stat-tasks" class="font-display text-2xl font-bold text-white">0</p>
                     </div>
                     <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3.5">
-                        <span class="text-xs font-medium text-indigo-200 block mb-1">Total Siswa</span>
-                        <p id="stat-members" class="font-display text-2xl font-bold text-white">0</p>
+                        <span class="text-xs font-medium text-indigo-200 block mb-1">Foto Kenangan</span>
+                        <p id="stat-memories" class="font-display text-2xl font-bold text-white">0</p>
                     </div>
                     <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3.5">
                         <span class="text-xs font-medium text-indigo-200 block mb-1">Hari Ini</span>
@@ -213,19 +213,19 @@
                 <button onclick="switchTab('semua')" id="tab-semua" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all bg-indigo-600 text-white shadow-sm">
                     <span>Semua Info</span>
                 </button>
-                <button onclick="switchTab('pengumuman')" id="tab-pengumuman" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all text-slate-600 hover:bg-slate-100">
-                    <span>Pengumuman</span>
-                    <span id="badge-ann-count" class="px-2 py-0.5 text-xs rounded-full bg-slate-100 text-slate-700 font-bold">0</span>
-                </button>
                 <button onclick="switchTab('jadwal')" id="tab-jadwal" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all text-slate-600 hover:bg-slate-100">
                     <span>Jadwal Pelajaran</span>
                 </button>
                 <button onclick="switchTab('piket')" id="tab-piket" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all text-slate-600 hover:bg-slate-100">
-                    <span>Jadwal Piket</span>
+                    <span>Piket</span>
                 </button>
                 <button onclick="switchTab('tugas')" id="tab-tugas" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all text-slate-600 hover:bg-slate-100">
                     <span>Tugas &amp; PR</span>
                     <span id="badge-tugas-count" class="px-2 py-0.5 text-xs rounded-full bg-indigo-100 text-indigo-700 font-bold">0</span>
+                </button>
+                <button onclick="switchTab('kenangan')" id="tab-kenangan" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all text-slate-600 hover:bg-slate-100">
+                    <span>Kenang-Kenangan</span>
+                    <span id="badge-kenangan-count" class="px-2 py-0.5 text-xs rounded-full bg-pink-100 text-pink-700 font-bold">0</span>
                 </button>
                 <button onclick="switchTab('anggota')" id="tab-anggota" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all text-slate-600 hover:bg-slate-100">
                     <span>Struktur &amp; Siswa</span>
@@ -295,12 +295,31 @@
             <div id="piket-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
         </section>
 
-        <!-- SECTION 4: STRUKTUR PENGURUS & DAFTAR SISWA -->
+        <!-- SECTION 4: GALERI KENANG-KENANGAN -->
+        <section id="section-kenangan" class="space-y-6 animate-fade-in pt-4 border-t border-slate-200/80">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-900">Galeri Kenang-Kenangan XI TKJ 2</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">Kumpulan foto praktik jaringan, momen kebersamaan kelas, kegiatan sekolah, dan lomba</p>
+                </div>
+                <button onclick="openMemoryModal()" class="editor-or-admin hidden items-center gap-1.5 px-4 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition self-start md:self-auto">
+                    <span>+ Tambah Foto Kenangan</span>
+                </button>
+            </div>
+
+            <!-- Filter Album / Kategori Kenang-Kenangan -->
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="memory-category-filters"></div>
+
+            <!-- Grid Kartu Foto Kenang-Kenangan -->
+            <div id="memories-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </section>
+
+        <!-- SECTION 5: STRUKTUR PENGURUS & DAFTAR SISWA -->
         <section id="section-anggota" class="space-y-6 animate-fade-in pt-4 border-t border-slate-200/80">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                     <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-900">Struktur Pengurus &amp; Daftar Siswa</h2>
-                    <p class="text-xs sm:text-sm text-slate-500">Pengurus inti dan seluruh anggota kelas XI TKJ 2</p>
+                    <p class="text-xs sm:text-sm text-slate-500">Pengurus inti dan seluruh anggota kelas XI TKJ 2 (<span id="stat-members-inline">0</span> siswa)</p>
                 </div>
                 <button onclick="openMemberModal()" class="admin-only hidden items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition self-start sm:self-auto">
                     <span>+ Tambah Siswa / Pengurus</span>
@@ -354,7 +373,7 @@
     <!-- ======================================================= -->
 
     <!-- 1. Modal Login (Pengedit & Admin) -->
-    <div id="modal-login" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div id="modal-login" class="modal-dialog fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 animate-fade-in">
             <div class="flex items-center justify-between mb-4">
                 <div>
@@ -382,7 +401,7 @@
 
                 <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-100 text-xs text-indigo-800 leading-relaxed">
                     <strong>PIN Default:</strong><br>
-                    • Pengedit (Editor): <code class="px-1.5 py-0.5 bg-white rounded border border-indigo-200 font-bold">edit123</code> (Tambah &amp; edit Pengumuman, Jadwal, Piket, Tugas)<br>
+                    • Pengedit (Editor): <code class="px-1.5 py-0.5 bg-white rounded border border-indigo-200 font-bold">edit123</code> (Tambah &amp; edit Pengumuman, Jadwal, Piket, Tugas, Kenang-Kenangan)<br>
                     • Admin Utama: <code class="px-1.5 py-0.5 bg-white rounded border border-indigo-200 font-bold">admin123</code> (Akses penuh + Hapus data, Siswa &amp; Pengaturan PIN)
                 </div>
 
@@ -395,7 +414,7 @@
     </div>
 
     <!-- 2. Modal Pengumuman -->
-    <div id="modal-announcement" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div id="modal-announcement" class="modal-dialog fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
         <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 animate-fade-in">
             <div class="flex items-center justify-between mb-5">
                 <h3 id="modal-announcement-title" class="font-display font-bold text-lg text-slate-900">Tambah Pengumuman</h3>
@@ -435,7 +454,7 @@
     </div>
 
     <!-- 3. Modal Jadwal Pelajaran -->
-    <div id="modal-schedule" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div id="modal-schedule" class="modal-dialog fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 animate-fade-in">
             <div class="flex items-center justify-between mb-5">
                 <h3 id="modal-schedule-title" class="font-display font-bold text-lg text-slate-900">Tambah Mata Pelajaran</h3>
@@ -475,7 +494,7 @@
     </div>
 
     <!-- 4. Modal Edit Piket -->
-    <div id="modal-piket" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div id="modal-piket" class="modal-dialog fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 animate-fade-in">
             <div class="flex items-center justify-between mb-5">
                 <h3 class="font-display font-bold text-lg text-slate-900">Edit Piket Hari <span id="piket-modal-day-label" class="text-indigo-600">Senin</span></h3>
@@ -486,7 +505,7 @@
                 <div>
                     <label class="block text-sm font-semibold text-slate-700 mb-1">Daftar Nama Siswa Piket</label>
                     <p class="text-xs text-slate-500 mb-2">Pisahkan setiap nama siswa dengan tanda koma (,)</p>
-                    <textarea id="piket-students-input" rows="4" required placeholder="Contoh: Ahmad Fauzi, Bella Putri, Citra Kirana" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+                    <textarea id="piket-students-input" rows="4" required placeholder="Contoh: Raka Aditya, Nabila Putri, Fajar Ramadhan" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" onclick="closeModal('modal-piket')" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
@@ -497,7 +516,7 @@
     </div>
 
     <!-- 5. Modal Tugas / PR -->
-    <div id="modal-task" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div id="modal-task" class="modal-dialog fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 animate-fade-in">
             <div class="flex items-center justify-between mb-5">
                 <h3 id="modal-task-title" class="font-display font-bold text-lg text-slate-900">Tambah Tugas / PR</h3>
@@ -529,8 +548,84 @@
         </div>
     </div>
 
-    <!-- 6. Modal Anggota / Struktur Kelas (Admin Utama) -->
-    <div id="modal-member" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <!-- 6. Modal Tambah / Edit Foto Kenang-Kenangan -->
+    <div id="modal-memory" class="modal-dialog fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 animate-fade-in max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-5">
+                <h3 id="modal-memory-title" class="font-display font-bold text-lg text-slate-900">Tambah Foto Kenang-Kenangan</h3>
+                <button onclick="closeModal('modal-memory')" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100 text-sm font-bold">✕</button>
+            </div>
+            <form onsubmit="saveMemory(event)" class="space-y-4">
+                <input type="hidden" id="mem-id">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Judul Momen</label>
+                    <input type="text" id="mem-title" required placeholder="Contoh: Praktik Crimping Kabel & Konfigurasi Router" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-pink-500 focus:outline-none">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">Kategori / Album</label>
+                        <select id="mem-category" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-pink-500 focus:outline-none">
+                            <option value="Praktik Jaringan">Praktik Jaringan</option>
+                            <option value="Momen Kelas">Momen Kelas</option>
+                            <option value="Kegiatan Sekolah">Kegiatan Sekolah</option>
+                            <option value="Lomba/Event">Lomba/Event</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">Tanggal / Nama Kegiatan</label>
+                        <input type="text" id="mem-date" required placeholder="Contoh: 18 Okt 2026 • Lab TKJ 2" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-pink-500 focus:outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">URL Foto / Gambar</label>
+                    <input type="url" id="mem-image-url" oninput="updateMemoryPreview()" required placeholder="https://images.unsplash.com/..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-pink-500 focus:outline-none">
+                    <p class="text-[11px] text-slate-500 mt-1">Gunakan tautan gambar langsung (HTTPS). Jika gambar gagal dimuat, kartu akan otomatis menampilkan gambar cadangan.</p>
+                </div>
+
+                <!-- Pratinjau Langsung -->
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-3">
+                    <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Pratinjau Foto</span>
+                    <div class="aspect-video w-full rounded-xl overflow-hidden bg-slate-200 flex items-center justify-center">
+                        <img id="mem-preview-img" src="https://placehold.co/800x450/eef2ff/3730a3?text=Pratinjau+Kenangan+XI+TKJ+2" alt="Pratinjau Kenang-Kenangan" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='https://placehold.co/800x450/ffe4e6/9f1239?text=Gambar+Tidak+Tersedia';">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Caption / Cerita Singkat</label>
+                    <textarea id="mem-caption" rows="3" required placeholder="Ceritakan keseruan atau makna di balik foto momen ini..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-pink-500 focus:outline-none"></textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-memory')" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-pink-600 hover:bg-pink-700 text-white shadow-sm">Simpan Kenangan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 7. Modal Lightbox Foto Kenang-Kenangan -->
+    <div id="modal-memory-viewer" class="modal-dialog fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-md p-4">
+        <div class="bg-white rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl border border-slate-200 animate-fade-in max-h-[92vh] flex flex-col">
+            <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-100 bg-slate-50/70">
+                <div class="flex flex-wrap items-center gap-2 min-w-0">
+                    <span id="viewer-mem-category" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-pink-100 text-pink-800">Momen Kelas</span>
+                    <span id="viewer-mem-date" class="text-xs text-slate-500 font-medium truncate">Tanggal</span>
+                </div>
+                <button onclick="closeModal('modal-memory-viewer')" class="p-2 rounded-lg text-slate-500 hover:bg-slate-200/70 text-sm font-bold shrink-0">✕</button>
+            </div>
+            <div class="overflow-y-auto">
+                <div class="w-full bg-slate-900 flex items-center justify-center">
+                    <img id="viewer-mem-img" src="" alt="Foto Kenangan" class="w-full max-h-[58vh] object-contain" onerror="this.onerror=null;this.src='https://placehold.co/960x540/ffe4e6/9f1239?text=Foto+Kenangan+XI+TKJ+2';">
+                </div>
+                <div class="p-5 sm:p-6">
+                    <h3 id="viewer-mem-title" class="font-display text-xl font-bold text-slate-900 mb-2">Judul Momen</h3>
+                    <p id="viewer-mem-caption" class="text-sm text-slate-600 leading-relaxed whitespace-pre-line"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 8. Modal Anggota / Struktur Kelas (Admin Utama) -->
+    <div id="modal-member" class="modal-dialog fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 animate-fade-in">
             <div class="flex items-center justify-between mb-5">
                 <h3 id="modal-member-title" class="font-display font-bold text-lg text-slate-900">Tambah Siswa / Pengurus</h3>
@@ -569,8 +664,8 @@
         </div>
     </div>
 
-    <!-- 7. Modal Identitas Kelas & Keamanan PIN (Admin Utama) -->
-    <div id="modal-settings" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <!-- 9. Modal Identitas Kelas & Keamanan PIN (Admin Utama) -->
+    <div id="modal-settings" class="modal-dialog fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
         <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 animate-fade-in max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between mb-5">
                 <h3 class="font-display font-bold text-lg text-slate-900">Identitas Kelas &amp; Keamanan PIN</h3>
@@ -623,15 +718,15 @@
         </div>
     </div>
 
-    <!-- 8. Modal Backup & Restore JSON -->
-    <div id="modal-backup" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <!-- 10. Modal Backup & Restore JSON -->
+    <div id="modal-backup" class="modal-dialog fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 animate-fade-in">
             <div class="flex items-center justify-between mb-4">
                 <h3 class="font-display font-bold text-lg text-slate-900">Backup &amp; Restore Data JSON</h3>
                 <button onclick="closeModal('modal-backup')" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100 text-sm font-bold">✕</button>
             </div>
             <p class="text-xs text-slate-600 leading-relaxed mb-4">
-                Unduh salinan seluruh data kelas XI TKJ 2 ke dalam file <code>.json</code> atau pulihkan dari file cadangan.
+                Unduh salinan seluruh data kelas XI TKJ 2 (termasuk kenang-kenangan) ke dalam file <code>.json</code> atau pulihkan dari file cadangan.
             </p>
             <div class="flex flex-col gap-3">
                 <button type="button" onclick="exportDataJSON()" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
@@ -645,8 +740,8 @@
         </div>
     </div>
 
-    <!-- 9. Modal Konfirmasi -->
-    <div id="modal-confirm" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <!-- 11. Modal Konfirmasi -->
+    <div id="modal-confirm" class="modal-dialog fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
         <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 animate-fade-in">
             <h3 id="confirm-title" class="font-display font-bold text-lg text-center text-slate-900 mb-2">Konfirmasi Tindakan</h3>
             <p id="confirm-message" class="text-sm text-center text-slate-500 mb-6">Apakah Anda yakin ingin melanjutkan?</p>
@@ -666,14 +761,28 @@
 
             // Endpoint Permanen Firebase Realtime Database XI TKJ 2
             var FIREBASE_ENDPOINT = 'https://xitkj2-a0b65-default-rtdb.firebaseio.com/kelasData.json';
-            var STORAGE_KEY_CACHE = 'portal_xitkj2_cache_v1';
+            var STORAGE_KEY_CACHE = 'portal_xitkj2_cache_v2';
             var STORAGE_KEY_COMPLETED = 'portal_xitkj2_completed_v1';
             var DAYS_OF_WEEK = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            var MEMORY_CATEGORIES = ['Praktik Jaringan', 'Momen Kelas', 'Kegiatan Sekolah', 'Lomba/Event'];
 
             function getTodayName() {
                 var dayIndex = new Date().getDay();
                 var map = ['Senin', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
                 return map[dayIndex] || 'Senin';
+            }
+
+            function getFallbackImageByCategory(category) {
+                if (category === 'Praktik Jaringan') {
+                    return 'https://placehold.co/800x500/e0e7ff/1e1b4b?text=Praktik+Jaringan+XI+TKJ+2';
+                }
+                if (category === 'Kegiatan Sekolah') {
+                    return 'https://placehold.co/800x500/dcfce7/14532d?text=Kegiatan+Sekolah+XI+TKJ+2';
+                }
+                if (category === 'Lomba/Event') {
+                    return 'https://placehold.co/800x500/fef3c7/78350f?text=Lomba+%26+Event+TKJ';
+                }
+                return 'https://placehold.co/800x500/fce7f3/831843?text=Momen+Kelas+XI+TKJ+2';
             }
 
             // Data Bawaan Khusus Kelas XI TKJ 2 (Teknik Komputer dan Jaringan)
@@ -686,7 +795,7 @@
                         schoolName: 'SMK Negeri 1 Nusantara • Teknik Komputer dan Jaringan',
                         homeroom: 'Bpk. Hendra Kusuma, S.Kom., M.T.',
                         room: 'Lab Jaringan 2 & R. XI-TKJ2',
-                        description: 'Portal informasi resmi kelas XI TKJ 2. Seluruh pengumuman penting, jadwal pelajaran produktif TKJ & umum, daftar piket kebersihan, tugas/praktikum, serta struktur pengurus kelas tersinkronisasi real-time.',
+                        description: 'Portal informasi resmi kelas XI TKJ 2. Seluruh pengumuman penting, jadwal pelajaran produktif TKJ & umum, daftar piket kebersihan, tugas/praktikum, galeri kenang-kenangan, serta struktur pengurus kelas tersinkronisasi real-time.',
                         editorPin: 'edit123',
                         adminPin: 'admin123'
                     },
@@ -762,6 +871,35 @@
                             description: 'Minimal 4 dial-peer extension saling terhubung dan dapat melakukan panggilan suara.'
                         }
                     ],
+                    memories: [
+                        {
+                            id: 'mem-img-1',
+                            title: 'Praktikum Rack Server & Crimping Kabel LAN di Lab TKJ 2',
+                            category: 'Praktik Jaringan',
+                            date: '14 Okt 2026 • Lab Jaringan 2',
+                            imageUrl: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=900&q=80',
+                            caption: 'Momen penuh fokus saat praktik menata kabel patch panel, mengecek indikator switch, dan menguji koneksi jaringan antar-rack bersama teman satu tim.',
+                            createdAt: Date.now() - 3600000 * 6
+                        },
+                        {
+                            id: 'mem-img-2',
+                            title: 'Foto Bersama Satu Kelas Setelah Selesai Praktikum Pagi',
+                            category: 'Momen Kelas',
+                            date: '28 Okt 2026 • Ruang XI TKJ 2',
+                            imageUrl: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=900&q=80',
+                            caption: 'Tawa dan kekompakan keluarga besar XI TKJ 2 setelah merampungkan sesi diskusi kelompok dan praktikum jaringan.',
+                            createdAt: Date.now() - 3600000 * 30
+                        },
+                        {
+                            id: 'mem-img-3',
+                            title: 'Kegiatan Sekolah & Persiapan Lomba IT Network Support',
+                            category: 'Lomba/Event',
+                            date: '09 Nov 2026 • Aula & Lab Sekolah',
+                            imageUrl: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=900&q=80',
+                            caption: 'Sesi briefing dan latihan simulasi troubleshooting jaringan bersama pembina sebelum mengikuti ajang kompetisi teknologi tingkat sekolah.',
+                            createdAt: Date.now() - 3600000 * 72
+                        }
+                    ],
                     members: [
                         { id: 'mem-1', absen: 1, name: 'Raka Aditya Pratama', role: 'Ketua Kelas' },
                         { id: 'mem-2', absen: 2, name: 'Alya Rahma Sari', role: 'Wakil Ketua Kelas' },
@@ -782,6 +920,7 @@
                 role: 'public', // 'public' | 'editor' | 'admin'
                 activeTab: 'semua',
                 selectedScheduleDay: 'ALL',
+                selectedMemoryCategory: 'ALL',
                 completedTaskIds: [],
                 isSaving: false,
                 isSyncing: false,
@@ -792,8 +931,19 @@
                 schedules: [],
                 pikets: {},
                 tasks: [],
+                memories: [],
                 members: []
             };
+
+            function isAnyModalOpen() {
+                var modals = document.querySelectorAll('.modal-dialog');
+                for (var i = 0; i < modals.length; i++) {
+                    if (!modals[i].classList.contains('hidden')) {
+                        return true;
+                    }
+                }
+                return false;
+            }
 
             function loadLocalCache() {
                 var defaults = createDefaultDataset();
@@ -806,6 +956,7 @@
                         state.schedules = Array.isArray(parsed.schedules) ? parsed.schedules : defaults.schedules;
                         state.pikets = (parsed.pikets && typeof parsed.pikets === 'object') ? parsed.pikets : defaults.pikets;
                         state.tasks = Array.isArray(parsed.tasks) ? parsed.tasks : defaults.tasks;
+                        state.memories = Array.isArray(parsed.memories) ? parsed.memories : defaults.memories;
                         state.members = Array.isArray(parsed.members) ? parsed.members : defaults.members;
                         state.lastRemoteTimestamp = parsed.updatedAt || 0;
                     } else {
@@ -830,6 +981,7 @@
                         schedules: state.schedules,
                         pikets: state.pikets,
                         tasks: state.tasks,
+                        memories: state.memories,
                         members: state.members
                     }));
                 } catch (e) {}
@@ -904,12 +1056,13 @@
                         state.schedules = defaults.schedules;
                         state.pikets = defaults.pikets;
                         state.tasks = defaults.tasks;
+                        state.memories = defaults.memories;
                         state.members = defaults.members;
                         saveDataToFirebase(false);
                         return;
                     }
 
-                    // Perbarui tampilan jika ada data baru dari perangkat lain atau saat refresh manual
+                    // Perbarui tampilan jika ada data baru dari perangkat lain atau saat sync manual
                     var remoteTs = remoteData.updatedAt || 0;
                     if (showFeedback || remoteTs !== state.lastRemoteTimestamp) {
                         var fallback = createDefaultDataset();
@@ -918,14 +1071,18 @@
                         state.schedules = Array.isArray(remoteData.schedules) ? remoteData.schedules : [];
                         state.pikets = (remoteData.pikets && typeof remoteData.pikets === 'object') ? remoteData.pikets : fallback.pikets;
                         state.tasks = Array.isArray(remoteData.tasks) ? remoteData.tasks : [];
+                        state.memories = Array.isArray(remoteData.memories) ? remoteData.memories : fallback.memories;
                         state.members = Array.isArray(remoteData.members) ? remoteData.members : [];
                         state.lastRemoteTimestamp = remoteTs;
 
                         saveLocalCache(remoteTs);
-                        renderAll();
+
+                        if (!isAnyModalOpen()) {
+                            renderAll();
+                        }
 
                         if (showFeedback) {
-                            showToast('Data terbaru berhasil dimuat dari Firebase!', 'success');
+                            showToast('Data terbaru berhasil disinkronkan dari Firebase!', 'success');
                         }
                     }
 
@@ -955,6 +1112,7 @@
                     schedules: state.schedules,
                     pikets: state.pikets,
                     tasks: state.tasks,
+                    memories: state.memories,
                     members: state.members
                 };
 
@@ -1021,6 +1179,7 @@
                 renderTasks();
                 renderSchedules();
                 renderPikets();
+                renderMemories();
                 renderMembers();
                 updateStats();
             }
@@ -1028,10 +1187,12 @@
             function updateStats() {
                 document.getElementById('stat-announcements').textContent = state.announcements.length;
                 document.getElementById('stat-tasks').textContent = state.tasks.length;
-                document.getElementById('stat-members').textContent = state.members.length;
+                document.getElementById('stat-memories').textContent = state.memories.length;
                 document.getElementById('stat-today').textContent = getTodayName();
-                document.getElementById('badge-ann-count').textContent = state.announcements.length;
                 document.getElementById('badge-tugas-count').textContent = state.tasks.length;
+                document.getElementById('badge-kenangan-count').textContent = state.memories.length;
+                var memberInline = document.getElementById('stat-members-inline');
+                if (memberInline) memberInline.textContent = state.members.length;
             }
 
             function renderHeaderAndSettings() {
@@ -1065,7 +1226,7 @@
                     badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-200/80 text-amber-950 border border-amber-300';
                     dot.className = 'w-2 h-2 rounded-full bg-amber-600 animate-pulse';
                     text.textContent = 'Peran Aktif: ADMIN UTAMA (Kontrol Penuh)';
-                    desc.innerHTML = 'Hak akses: <strong>Tambah, Edit &amp; Hapus Semua Data</strong>, <strong>Kelola Siswa</strong> &amp; <strong>Identitas/PIN</strong>.';
+                    desc.innerHTML = 'Hak akses: <strong>Tambah, Edit &amp; Hapus Semua Data (termasuk Kenangan)</strong>, <strong>Kelola Siswa</strong> &amp; <strong>Identitas/PIN</strong>.';
 
                     btnEditor.classList.add('hidden');
                     btnAdmin.classList.add('hidden');
@@ -1079,7 +1240,7 @@
                     badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-teal-200/80 text-teal-950 border border-teal-300';
                     dot.className = 'w-2 h-2 rounded-full bg-teal-600 animate-pulse';
                     text.textContent = 'Peran Aktif: PENGEDIT (EDITOR)';
-                    desc.innerHTML = 'Hak akses: <strong>Tambah &amp; Edit Pengumuman, Jadwal, Piket, Tugas</strong> (Hapus permanen &amp; daftar siswa dikunci untuk Admin).';
+                    desc.innerHTML = 'Hak akses: <strong>Tambah &amp; Edit Pengumuman, Jadwal, Piket, Tugas &amp; Kenang-Kenangan</strong> (Hapus permanen &amp; daftar siswa dikunci untuk Admin).';
 
                     btnEditor.classList.add('hidden');
                     btnAdmin.classList.add('hidden');
@@ -1094,7 +1255,7 @@
                     badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200';
                     dot.className = 'w-2 h-2 rounded-full bg-slate-500';
                     text.textContent = 'Peran Aktif: Pengunjung Publik';
-                    desc.innerHTML = 'Hak akses: <strong>Melihat Semua Info Kelas</strong> &amp; <strong>Tandai Tugas Selesai Pribadi</strong>.';
+                    desc.innerHTML = 'Hak akses: <strong>Melihat Semua Konten Kelas &amp; Kenang-Kenangan</strong> &amp; <strong>Tandai Tugas Selesai Pribadi</strong>.';
 
                     btnEditor.classList.remove('hidden');
                     btnAdmin.classList.remove('hidden');
@@ -1205,7 +1366,7 @@
 
                     var badgeHtml = '<span class="px-2.5 py-0.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-xs font-semibold">DL: ' + formattedDate + '</span>';
                     if (isDone) {
-                        badgeHtml = '<span class="px-2.5 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">✓ Selesai</span>';
+                        badgeHtml = '<span class="px-2.5 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">&#10003; Selesai</span>';
                     } else if (isOverdue) {
                         badgeHtml = '<span class="px-2.5 py-0.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-xs font-semibold">Lewat (' + formattedDate + ')</span>';
                     }
@@ -1228,7 +1389,7 @@
                             '<p class="text-xs sm:text-sm text-slate-600 leading-relaxed whitespace-pre-line mb-3">' + escapeHtml(task.description) + '</p>' +
                             '<div class="pt-2.5 border-t border-slate-100">' +
                                 '<button onclick="toggleTaskDone(\'' + task.id + '\')" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl transition ' + (isDone ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 hover:bg-slate-200 text-slate-700') + '">' +
-                                    '<span>' + (isDone ? '✓ Sudah Dikerjakan' : '☐ Tandai Selesai (Pribadi)') + '</span>' +
+                                    '<span>' + (isDone ? '&#10003; Sudah Dikerjakan' : '&#9744; Tandai Selesai (Pribadi)') + '</span>' +
                                 '</button>' +
                             '</div>' +
                         '</div>'
@@ -1377,6 +1538,86 @@
                 }).join('');
             }
 
+            // =========================================================================
+            // RENDER GALERI KENANG-KENANGAN
+            // =========================================================================
+            function renderMemories() {
+                var filterContainer = document.getElementById('memory-category-filters');
+                var gridContainer = document.getElementById('memories-grid');
+
+                var allBtnHtml = '<button onclick="selectMemoryCategory(\'ALL\')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all ' +
+                    (state.selectedMemoryCategory === 'ALL' ? 'bg-pink-600 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50') +
+                    '">Semua Album (' + state.memories.length + ')</button>';
+
+                var catBtnsHtml = MEMORY_CATEGORIES.map(function (cat) {
+                    var count = state.memories.filter(function (m) { return m.category === cat; }).length;
+                    var isSelected = state.selectedMemoryCategory === cat;
+                    return (
+                        '<button onclick="selectMemoryCategory(\'' + escapeHtml(cat) + '\')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all ' +
+                        (isSelected ? 'bg-pink-600 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50') +
+                        '">' + escapeHtml(cat) + ' <span class="ml-1 opacity-80">(' + count + ')</span></button>'
+                    );
+                }).join('');
+
+                filterContainer.innerHTML = allBtnHtml + catBtnsHtml;
+
+                var filtered = state.memories
+                    .slice()
+                    .sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); })
+                    .filter(function (m) {
+                        return state.selectedMemoryCategory === 'ALL' || m.category === state.selectedMemoryCategory;
+                    });
+
+                if (filtered.length === 0) {
+                    gridContainer.innerHTML = '<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">Belum ada foto kenang-kenangan pada album ini.</div>';
+                    return;
+                }
+
+                var categoryBadgeMap = {
+                    'Praktik Jaringan': 'bg-indigo-100/95 text-indigo-800',
+                    'Momen Kelas': 'bg-pink-100/95 text-pink-800',
+                    'Kegiatan Sekolah': 'bg-emerald-100/95 text-emerald-800',
+                    'Lomba/Event': 'bg-amber-100/95 text-amber-900'
+                };
+
+                gridContainer.innerHTML = filtered.map(function (mem) {
+                    var fallbackUrl = getFallbackImageByCategory(mem.category);
+                    var safeSrc = escapeHtml(mem.imageUrl || fallbackUrl);
+                    var safeFallback = escapeHtml(fallbackUrl);
+                    var badgeStyle = categoryBadgeMap[mem.category] || 'bg-slate-100 text-slate-800';
+
+                    var actionBtns = '';
+                    if (canEditContent()) {
+                        actionBtns += '<button onclick="openMemoryModal(\'' + mem.id + '\')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition">Edit</button>';
+                    }
+                    if (isAdmin()) {
+                        actionBtns += '<button onclick="deleteMemory(\'' + mem.id + '\')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">Hapus</button>';
+                    }
+
+                    return (
+                        '<article class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col group">' +
+                            '<div class="relative aspect-[16/10] w-full bg-slate-100 overflow-hidden cursor-pointer" onclick="openMemoryViewer(\'' + mem.id + '\')">' +
+                                '<img src="' + safeSrc + '" alt="' + escapeHtml(mem.title) + '" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" onerror="this.onerror=null;this.src=\'' + safeFallback + '\';">' +
+                                '<span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-bold shadow-xs ' + badgeStyle + '">' +
+                                    escapeHtml(mem.category || 'Momen Kelas') +
+                                '</span>' +
+                            '</div>' +
+                            '<div class="p-5 flex-1 flex flex-col justify-between">' +
+                                '<div>' +
+                                    '<p class="text-xs font-semibold text-pink-600 mb-1">' + escapeHtml(mem.date || '') + '</p>' +
+                                    '<h3 onclick="openMemoryViewer(\'' + mem.id + '\')" class="font-display text-base sm:text-lg font-bold text-slate-900 mb-1.5 cursor-pointer hover:text-indigo-700 transition">' + escapeHtml(mem.title) + '</h3>' +
+                                    '<p class="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-3">' + escapeHtml(mem.caption) + '</p>' +
+                                '</div>' +
+                                '<div class="pt-3.5 mt-4 border-t border-slate-100 flex items-center justify-between gap-2">' +
+                                    '<button onclick="openMemoryViewer(\'' + mem.id + '\')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition">Lihat Foto Penuh &rarr;</button>' +
+                                    '<div class="flex items-center gap-1.5">' + actionBtns + '</div>' +
+                                '</div>' +
+                            '</div>' +
+                        '</article>'
+                    );
+                }).join('');
+            }
+
             function renderMembers() {
                 var sortedMembers = state.members.slice().sort(function (a, b) {
                     return (Number(a.absen) || 999) - (Number(b.absen) || 999);
@@ -1467,6 +1708,7 @@
                 var secTugas = document.getElementById('section-tugas');
                 var secJadwal = document.getElementById('section-jadwal');
                 var secPiket = document.getElementById('section-piket');
+                var secKenangan = document.getElementById('section-kenangan');
                 var secAnggota = document.getElementById('section-anggota');
 
                 if (tabName === 'semua') {
@@ -1477,15 +1719,8 @@
                     secTugas.classList.add('lg:col-span-5');
                     secJadwal.classList.remove('hidden');
                     secPiket.classList.remove('hidden');
+                    secKenangan.classList.remove('hidden');
                     secAnggota.classList.remove('hidden');
-                } else if (tabName === 'pengumuman') {
-                    blockPT.classList.remove('hidden');
-                    secAnn.classList.remove('hidden', 'lg:col-span-7');
-                    secAnn.classList.add('lg:col-span-12');
-                    secTugas.classList.add('hidden');
-                    secJadwal.classList.add('hidden');
-                    secPiket.classList.add('hidden');
-                    secAnggota.classList.add('hidden');
                 } else if (tabName === 'tugas') {
                     blockPT.classList.remove('hidden');
                     secAnn.classList.add('hidden');
@@ -1493,21 +1728,31 @@
                     secTugas.classList.add('lg:col-span-12');
                     secJadwal.classList.add('hidden');
                     secPiket.classList.add('hidden');
+                    secKenangan.classList.add('hidden');
                     secAnggota.classList.add('hidden');
                 } else if (tabName === 'jadwal') {
                     blockPT.classList.add('hidden');
                     secJadwal.classList.remove('hidden');
                     secPiket.classList.add('hidden');
+                    secKenangan.classList.add('hidden');
                     secAnggota.classList.add('hidden');
                 } else if (tabName === 'piket') {
                     blockPT.classList.add('hidden');
                     secJadwal.classList.add('hidden');
                     secPiket.classList.remove('hidden');
+                    secKenangan.classList.add('hidden');
+                    secAnggota.classList.add('hidden');
+                } else if (tabName === 'kenangan') {
+                    blockPT.classList.add('hidden');
+                    secJadwal.classList.add('hidden');
+                    secPiket.classList.add('hidden');
+                    secKenangan.classList.remove('hidden');
                     secAnggota.classList.add('hidden');
                 } else if (tabName === 'anggota') {
                     blockPT.classList.add('hidden');
                     secJadwal.classList.add('hidden');
                     secPiket.classList.add('hidden');
+                    secKenangan.classList.add('hidden');
                     secAnggota.classList.remove('hidden');
                 }
             };
@@ -1515,6 +1760,11 @@
             window.selectScheduleDay = function (day) {
                 state.selectedScheduleDay = day;
                 renderSchedules();
+            };
+
+            window.selectMemoryCategory = function (category) {
+                state.selectedMemoryCategory = category;
+                renderMemories();
             };
 
             window.openLoginModal = function (targetRole) {
@@ -1538,7 +1788,7 @@
                     tabEditor.className = 'py-2 rounded-lg text-xs font-bold bg-teal-600 text-white shadow-xs transition';
                     tabAdmin.className = 'py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
                     title.textContent = 'Login Pengedit (Editor)';
-                    sub.textContent = 'Kelola pengumuman, jadwal pelajaran, piket, & tugas';
+                    sub.textContent = 'Kelola pengumuman, jadwal, piket, tugas & kenang-kenangan';
                     btn.className = 'px-5 py-2.5 rounded-xl text-sm font-semibold bg-teal-600 hover:bg-teal-700 text-white shadow-sm';
                 } else {
                     tabAdmin.className = 'py-2 rounded-lg text-xs font-bold bg-slate-900 text-white shadow-xs transition';
@@ -1795,7 +2045,98 @@
                 });
             };
 
-            // 5. Anggota Kelas (Admin Utama)
+            // 5. Kenang-Kenangan (Pengedit & Admin Utama; Hapus oleh Admin Utama)
+            window.updateMemoryPreview = function () {
+                var urlVal = document.getElementById('mem-image-url').value.trim();
+                var catVal = document.getElementById('mem-category').value;
+                var preview = document.getElementById('mem-preview-img');
+                if (!preview) return;
+                if (urlVal) {
+                    preview.src = urlVal;
+                } else {
+                    preview.src = getFallbackImageByCategory(catVal);
+                }
+            };
+
+            window.openMemoryModal = function (id) {
+                if (!canEditContent()) return;
+                var modalTitle = document.getElementById('modal-memory-title');
+                if (id) {
+                    var item = state.memories.find(function (m) { return m.id === id; });
+                    if (!item) return;
+                    modalTitle.textContent = 'Edit Foto Kenang-Kenangan';
+                    document.getElementById('mem-id').value = item.id;
+                    document.getElementById('mem-title').value = item.title;
+                    document.getElementById('mem-category').value = item.category || 'Momen Kelas';
+                    document.getElementById('mem-date').value = item.date || '';
+                    document.getElementById('mem-image-url').value = item.imageUrl || '';
+                    document.getElementById('mem-caption').value = item.caption || '';
+                } else {
+                    modalTitle.textContent = 'Tambah Foto Kenang-Kenangan';
+                    document.getElementById('mem-id').value = '';
+                    document.getElementById('mem-title').value = '';
+                    document.getElementById('mem-category').value = state.selectedMemoryCategory === 'ALL' ? 'Momen Kelas' : state.selectedMemoryCategory;
+                    document.getElementById('mem-date').value = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) + ' • XI TKJ 2';
+                    document.getElementById('mem-image-url').value = '';
+                    document.getElementById('mem-caption').value = '';
+                }
+                updateMemoryPreview();
+                openModal('modal-memory');
+            };
+
+            window.saveMemory = function (e) {
+                e.preventDefault();
+                if (!canEditContent()) return;
+                var id = document.getElementById('mem-id').value;
+                var existing = id ? state.memories.find(function (m) { return m.id === id; }) : null;
+                var category = document.getElementById('mem-category').value;
+                var rawUrl = document.getElementById('mem-image-url').value.trim();
+
+                var payload = {
+                    id: id || ('mem-img-' + Date.now()),
+                    title: document.getElementById('mem-title').value.trim(),
+                    category: category,
+                    date: document.getElementById('mem-date').value.trim(),
+                    imageUrl: rawUrl || getFallbackImageByCategory(category),
+                    caption: document.getElementById('mem-caption').value.trim(),
+                    createdAt: existing ? existing.createdAt : Date.now()
+                };
+
+                if (id) {
+                    var idx = state.memories.findIndex(function (m) { return m.id === id; });
+                    if (idx !== -1) state.memories[idx] = payload;
+                } else {
+                    state.memories.unshift(payload);
+                }
+
+                closeModal('modal-memory');
+                renderAll();
+                saveDataToFirebase(true);
+            };
+
+            window.deleteMemory = function (id) {
+                if (!isAdmin()) return;
+                openConfirm('Hapus Foto Kenang-Kenangan?', 'Foto kenangan ini akan dihapus permanen dari galeri dan server.', function () {
+                    state.memories = state.memories.filter(function (m) { return m.id !== id; });
+                    renderAll();
+                    saveDataToFirebase(true);
+                });
+            };
+
+            window.openMemoryViewer = function (id) {
+                var item = state.memories.find(function (m) { return m.id === id; });
+                if (!item) return;
+                var fallback = getFallbackImageByCategory(item.category);
+                document.getElementById('viewer-mem-category').textContent = item.category || 'Momen Kelas';
+                document.getElementById('viewer-mem-date').textContent = item.date || '';
+                document.getElementById('viewer-mem-title').textContent = item.title || '';
+                document.getElementById('viewer-mem-caption').textContent = item.caption || '';
+                var imgEl = document.getElementById('viewer-mem-img');
+                imgEl.src = item.imageUrl || fallback;
+                openModal('modal-memory-viewer');
+            };
+
+            // 6. Anggota Kelas (Admin Utama)
             window.openMemberModal = function (id) {
                 if (!isAdmin()) return;
                 var modalTitle = document.getElementById('modal-member-title');
@@ -1849,7 +2190,7 @@
                 });
             };
 
-            // 6. Pengaturan Identitas & PIN (Admin Utama)
+            // 7. Pengaturan Identitas & PIN (Admin Utama)
             window.openSettingsModal = function () {
                 if (!isAdmin()) return;
                 var s = state.settings;
@@ -1883,7 +2224,7 @@
                 saveDataToFirebase(true);
             };
 
-            // 7. Backup & Restore JSON
+            // 8. Backup & Restore JSON
             window.openBackupModal = function () {
                 if (!isAdmin()) return;
                 openModal('modal-backup');
@@ -1897,6 +2238,7 @@
                     schedules: state.schedules,
                     pikets: state.pikets,
                     tasks: state.tasks,
+                    memories: state.memories,
                     members: state.members
                 };
                 var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -1926,6 +2268,7 @@
                         state.schedules = parsed.schedules || [];
                         state.pikets = parsed.pikets || {};
                         state.tasks = parsed.tasks || [];
+                        state.memories = Array.isArray(parsed.memories) ? parsed.memories : state.memories;
                         state.members = parsed.members || [];
                         closeModal('modal-backup');
                         renderAll();
@@ -1947,6 +2290,7 @@
                     state.schedules = defaults.schedules;
                     state.pikets = defaults.pikets;
                     state.tasks = defaults.tasks;
+                    state.memories = defaults.memories;
                     state.members = defaults.members;
                     renderAll();
                     saveDataToFirebase(true);
@@ -2026,9 +2370,9 @@
                 initApp();
             }
 
-            // Sinkronisasi otomatis setiap 4 detik saat tab sedang dibuka agar perubahan di HP A langsung muncul di HP B
+            // Sinkronisasi otomatis setiap 4 detik saat tab sedang dibuka dan tidak ada modal aktif
             setInterval(function () {
-                if (!document.hidden && !state.isSaving && !state.isSyncing) {
+                if (!document.hidden && !state.isSaving && !state.isSyncing && !isAnyModalOpen()) {
                     syncFromFirebase(false);
                 }
             }, 4000);
