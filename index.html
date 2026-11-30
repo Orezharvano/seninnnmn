@@ -9,19 +9,35 @@
     <!-- Google Fonts: Plus Jakarta Sans & Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600;6..72,700;6..72,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <script>
         tailwind.config = {
+            darkMode: 'class',
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', 'system-ui', 'sans-serif'],
-                        display: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+                        sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+                        display: ['Newsreader', 'Georgia', 'serif'],
                     }
                 }
             }
         }
+    </script>
+    <script>
+        // Terapkan tema lebih awal sebelum render untuk mencegah kilatan putih saat mode gelap aktif
+        (function () {
+            try {
+                var savedTheme = localStorage.getItem('portal_xitkj2_theme_v1');
+                var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                var useDark = savedTheme === 'dark' || (!savedTheme && prefersDark);
+                if (useDark) {
+                    document.documentElement.classList.add('dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                }
+            } catch (e) {}
+        })();
     </script>
     <style>
         .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -33,9 +49,128 @@
         .animate-fade-in {
             animation: fadeIn 0.25s ease-out forwards;
         }
+
+        /* Penyesuaian Mode Gelap untuk elemen dinamis & modal */
+        html.dark body {
+            background-color: #121210;
+            color: #eceae2;
+        }
+        html.dark nav,
+        html.dark footer,
+        html.dark #access-status-bar,
+        html.dark .sticky.bg-white {
+            background-color: rgba(24, 24, 21, 0.96) !important;
+            border-color: #2d2c27 !important;
+            color: #eceae2;
+        }
+        html.dark .bg-white {
+            background-color: #1b1b18 !important;
+            border-color: #2d2c27 !important;
+            color: #eceae2;
+        }
+        html.dark .bg-slate-50,
+        html.dark .bg-slate-50\/80,
+        html.dark .bg-slate-100,
+        html.dark .bg-slate-100\/80 {
+            background-color: #242420 !important;
+            border-color: #36352f !important;
+            color: #d6d3c9;
+        }
+        html.dark nav,
+        html.dark footer,
+        html.dark #access-status-bar,
+        html.dark .sticky.bg-white {
+            background-color: rgba(15, 23, 42, 0.95) !important;
+            border-color: #1e293b !important;
+            color: #e2e8f0;
+        }
+        html.dark .bg-white {
+            background-color: #111827 !important;
+            border-color: #1f2937 !important;
+            color: #e2e8f0;
+        }
+        html.dark .bg-slate-50,
+        html.dark .bg-slate-50\/80,
+        html.dark .bg-slate-100,
+        html.dark .bg-slate-100\/80 {
+            background-color: #1e293b !important;
+            border-color: #334155 !important;
+            color: #cbd5e1;
+        }
+        html.dark .hover\:bg-slate-50:hover,
+        html.dark .hover\:bg-slate-50\/80:hover,
+        html.dark .hover\:bg-slate-100:hover,
+        html.dark .hover\:bg-slate-200:hover {
+            background-color: #273549 !important;
+        }
+        html.dark .text-slate-900,
+        html.dark .text-slate-800 {
+            color: #f8fafc !important;
+        }
+        html.dark .text-slate-700,
+        html.dark .text-slate-600 {
+            color: #cbd5e1 !important;
+        }
+        html.dark .text-slate-500,
+        html.dark .text-slate-400 {
+            color: #94a3b8 !important;
+        }
+        html.dark .border-slate-200,
+        html.dark .border-slate-200\/80,
+        html.dark .border-slate-100 {
+            border-color: #1e293b !important;
+        }
+        html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+            border-color: #1e293b !important;
+        }
+        html.dark input:not([type="file"]):not([type="checkbox"]):not([type="radio"]),
+        html.dark select,
+        html.dark textarea {
+            background-color: #0f172a !important;
+            border-color: #334155 !important;
+            color: #f1f5f9 !important;
+        }
+        html.dark input::placeholder,
+        html.dark textarea::placeholder {
+            color: #64748b !important;
+        }
+        html.dark .bg-amber-50,
+        html.dark .bg-amber-50\/90 {
+            background-color: rgba(120, 53, 15, 0.28) !important;
+            border-color: rgba(217, 119, 6, 0.45) !important;
+            color: #fde68a !important;
+        }
+        html.dark .bg-teal-50,
+        html.dark .bg-teal-50\/90 {
+            background-color: rgba(19, 78, 74, 0.35) !important;
+            border-color: rgba(20, 184, 166, 0.45) !important;
+            color: #99f6e4 !important;
+        }
+        html.dark .bg-indigo-50,
+        html.dark .bg-indigo-50\/40 {
+            background-color: rgba(30, 64, 58, 0.38) !important;
+            border-color: rgba(45, 212, 191, 0.28) !important;
+            color: #99f6e4 !important;
+        }
+        html.dark .bg-emerald-50 {
+            background-color: rgba(6, 78, 59, 0.35) !important;
+            border-color: rgba(16, 185, 129, 0.4) !important;
+            color: #a7f3d0 !important;
+        }
+        html.dark .bg-rose-50 {
+            background-color: rgba(136, 19, 55, 0.35) !important;
+            border-color: rgba(244, 63, 94, 0.4) !important;
+            color: #fecdd3 !important;
+        }
+        html.dark .bg-pink-50,
+        html.dark .bg-pink-50\/40 {
+            background-color: rgba(131, 24, 67, 0.3) !important;
+            border-color: rgba(236, 72, 153, 0.35) !important;
+            color: #fbcfe8 !important;
+        }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-900 min-h-screen flex flex-col">
+<body class="bg-[#f6f4ef] text-stone-800 antialiased selection:bg-amber-200 selection:text-stone-900 min-h-screen flex flex-col">
 
     <!-- Toast Notification Container -->
     <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
@@ -53,15 +188,14 @@
     </div>
 
     <!-- Top Navigation Bar -->
-    <nav class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
+    <nav class="sticky top-0 z-40 bg-[#f6f4ef]/95 backdrop-blur-md border-b border-stone-300/80 shadow-xs">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-16 gap-3">
                 <!-- Brand & Cloud Status -->
                 <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-600 flex items-center justify-center text-white shadow-md shadow-indigo-200 shrink-0">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M22 10v6M2 10l10-5 10 5-10 5z"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 12v5c3 3 9 3 12 0v-5"/>
+                    <div class="w-10 h-10 rounded-xl bg-stone-800 flex items-center justify-center text-amber-100 border border-stone-700 shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
                         </svg>
                     </div>
                     <div class="min-w-0">
@@ -78,6 +212,16 @@
 
                 <!-- Action & Role Login Buttons -->
                 <div class="flex items-center gap-2 shrink-0">
+                    <!-- Tombol Mode Gelap / Terang -->
+                    <button id="btn-theme-toggle" type="button" onclick="toggleThemeMode()" title="Ganti Mode Gelap / Terang" aria-label="Ganti Mode Gelap / Terang" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 active:scale-95">
+                        <span id="theme-toggle-icon" class="flex items-center">
+                            <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                            </svg>
+                        </span>
+                        <span id="theme-toggle-label" class="hidden sm:inline">Mode Gelap</span>
+                    </button>
+
                     <!-- Tombol Sync / Refresh Data Manual -->
                     <button id="btn-sync-now" onclick="syncFromFirebase(true)" title="Sync data terbaru dari Firebase" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 active:scale-95">
                         <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -157,50 +301,77 @@
     </div>
 
     <!-- Hero Header Section -->
-    <header class="relative overflow-hidden bg-gradient-to-br from-indigo-950 via-indigo-900 to-blue-900 text-white">
-        <div class="absolute -top-24 -right-24 w-96 h-96 bg-indigo-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 pointer-events-none"></div>
-        <div class="absolute -bottom-24 -left-24 w-80 h-80 bg-blue-400 rounded-full mix-blend-multiply filter blur-3xl opacity-20 pointer-events-none"></div>
+    <header class="relative overflow-hidden bg-stone-900 text-stone-50 border-b border-stone-300">
+        <!-- Foto Bersama Besar Sebagai Latar Belakang Utama -->
+        <img id="hero-group-photo" src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1600&q=85" alt="Foto Bersama Keluarga Besar XI TKJ 2" class="absolute inset-0 w-full h-full object-cover object-center opacity-35 pointer-events-none" onerror="this.onerror=null;this.src='https://placehold.co/1600x900/292524/f5f5f4?text=Foto+Bersama+Kelas+XI+TKJ+2';">
+        <div class="absolute inset-0 bg-gradient-to-b from-stone-950/75 via-stone-900/70 to-stone-950/90 pointer-events-none"></div>
 
-        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-                <div class="max-w-2xl">
-                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/30 border border-indigo-400/30 text-indigo-100 text-xs font-semibold mb-3">
-                        <span id="hero-school-name">SMK Negeri 1 Nusantara • Teknik Komputer dan Jaringan</span>
-                    </div>
-                    <h1 id="hero-class-title" class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-white mb-2.5">
-                        Kelas XI TKJ 2
-                    </h1>
-                    <p id="hero-class-desc" class="text-indigo-100/90 text-sm sm:text-base leading-relaxed mb-5">
-                        Portal informasi resmi kelas XI TKJ 2. Seluruh pengumuman penting, jadwal pelajaran produktif TKJ &amp; umum, daftar piket kebersihan, tugas/praktikum, galeri kenang-kenangan, serta struktur pengurus kelas tersinkronisasi real-time.
-                    </p>
-                    <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm text-indigo-100">
-                        <div class="flex items-center gap-2 bg-white/10 px-3.5 py-2 rounded-xl backdrop-blur-sm">
-                            <span>Wali Kelas: <strong id="hero-homeroom" class="text-white">Bpk. Hendra Kusuma, S.Kom., M.T.</strong></span>
-                        </div>
-                        <div class="flex items-center gap-2 bg-white/10 px-3.5 py-2 rounded-xl backdrop-blur-sm">
-                            <span>Ruang / Lab: <strong id="hero-room" class="text-white">Lab Jaringan 2 &amp; R. XI-TKJ2</strong></span>
-                        </div>
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20 flex flex-col items-center text-center">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-stone-800/85 border border-stone-600/70 text-amber-100 text-xs sm:text-sm font-medium mb-4">
+                <span id="hero-school-name">SMK Negeri 1 Nusantara • Teknik Komputer dan Jaringan</span>
+            </div>
+
+            <h1 id="hero-class-title" class="font-display text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white mb-3">
+                Kelas XI TKJ 2
+            </h1>
+
+            <p id="hero-class-desc" class="max-w-2xl text-stone-200/95 text-sm sm:text-base lg:text-lg leading-relaxed mb-6">
+                Catatan harian dan informasi kelas XI TKJ 2. Pengumuman, jadwal pelajaran, piket kelas, tugas, foto kenangan, dan struktur pengurus tersimpan rapi dan tersinkronisasi.
+            </p>
+
+            <!-- Bingkai Foto Bersama Besar di Tengah -->
+            <div class="w-full max-w-4xl mb-7 rounded-2xl overflow-hidden border border-stone-500/50 shadow-xl bg-stone-900">
+                <div class="relative aspect-[16/9] sm:aspect-[21/10] w-full overflow-hidden">
+                    <img id="hero-center-photo" src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1600&q=85" alt="Foto Bersama Kelas XI TKJ 2" class="w-full h-full object-cover object-center" onerror="this.onerror=null;this.src='https://placehold.co/1400x700/292524/f5f5f4?text=Foto+Bersama+Kelas+XI+TKJ+2';">
+                    <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-stone-950/85 via-stone-950/35 to-transparent p-4 sm:p-5 flex flex-wrap items-center justify-between gap-2 text-left">
+                        <span class="text-xs sm:text-sm font-bold text-white">Foto Bersama Anak XI TKJ 2</span>
+                        <span class="text-[11px] sm:text-xs text-stone-200">Wali Kelas: <strong id="hero-homeroom" class="text-white">Bpk. Hendra Kusuma, S.Kom., M.T.</strong> • <strong id="hero-room" class="text-white">Lab Jaringan 2 &amp; R. XI-TKJ2</strong></span>
                     </div>
                 </div>
+            </div>
 
-                <!-- Summary Stats Cards -->
-                <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-3 shrink-0">
-                    <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3.5">
-                        <span class="text-xs font-medium text-indigo-200 block mb-1">Pengumuman</span>
-                        <p id="stat-announcements" class="font-display text-2xl font-bold text-white">0</p>
-                    </div>
-                    <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3.5">
-                        <span class="text-xs font-medium text-indigo-200 block mb-1">Tugas &amp; Praktikum</span>
-                        <p id="stat-tasks" class="font-display text-2xl font-bold text-white">0</p>
-                    </div>
-                    <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3.5">
-                        <span class="text-xs font-medium text-indigo-200 block mb-1">Foto Kenangan</span>
-                        <p id="stat-memories" class="font-display text-2xl font-bold text-white">0</p>
-                    </div>
-                    <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3.5">
-                        <span class="text-xs font-medium text-indigo-200 block mb-1">Hari Ini</span>
-                        <p id="stat-today" class="font-display text-lg font-bold text-white truncate">Senin</p>
-                    </div>
+            <!-- Pilihan Menu Utama di Tengah -->
+            <div class="w-full max-w-3xl mb-8">
+                <p class="text-[11px] sm:text-xs uppercase tracking-widest font-semibold text-stone-300 mb-3">Menu Kelas</p>
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5 sm:gap-3 justify-items-center">
+                    <button type="button" onclick="selectHeroMenu('piket')" class="w-full px-3.5 py-3 rounded-xl bg-[#f6f4ef] hover:bg-amber-50 text-stone-900 font-semibold text-xs sm:text-sm shadow-sm transition">
+                        Piket
+                    </button>
+                    <button type="button" onclick="selectHeroMenu('jadwal')" class="w-full px-3.5 py-3 rounded-xl bg-teal-700 hover:bg-teal-600 text-white font-semibold text-xs sm:text-sm shadow-sm transition">
+                        Jadwal
+                    </button>
+                    <button type="button" onclick="selectHeroMenu('tugas')" class="w-full px-3.5 py-3 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-semibold text-xs sm:text-sm shadow-sm transition">
+                        Tugas &amp; PR
+                    </button>
+                    <button type="button" onclick="selectHeroMenu('kenangan')" class="w-full px-3.5 py-3 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-100 border border-stone-600 font-semibold text-xs sm:text-sm shadow-sm transition">
+                        Kenangan
+                    </button>
+                    <button type="button" onclick="selectHeroMenu('anggota')" class="w-full px-3.5 py-3 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-100 border border-stone-600 font-semibold text-xs sm:text-sm shadow-sm transition">
+                        Struktur
+                    </button>
+                    <button type="button" onclick="selectHeroMenu('semua')" class="w-full px-3.5 py-3 rounded-xl bg-stone-700 hover:bg-stone-600 text-white border border-stone-500 font-semibold text-xs sm:text-sm shadow-sm transition">
+                        Semua Info
+                    </button>
+                </div>
+            </div>
+
+            <!-- Summary Stats Cards di Tengah -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full max-w-3xl">
+                <div class="bg-stone-900/75 border border-stone-700/80 rounded-2xl p-3.5">
+                    <span class="text-xs text-stone-300 block mb-1">Pengumuman</span>
+                    <p id="stat-announcements" class="font-display text-2xl font-bold text-white">0</p>
+                </div>
+                <div class="bg-stone-900/75 border border-stone-700/80 rounded-2xl p-3.5">
+                    <span class="text-xs text-stone-300 block mb-1">Tugas &amp; Praktikum</span>
+                    <p id="stat-tasks" class="font-display text-2xl font-bold text-white">0</p>
+                </div>
+                <div class="bg-stone-900/75 border border-stone-700/80 rounded-2xl p-3.5">
+                    <span class="text-xs text-stone-300 block mb-1">Foto Kenangan</span>
+                    <p id="stat-memories" class="font-display text-2xl font-bold text-white">0</p>
+                </div>
+                <div class="bg-stone-900/75 border border-stone-700/80 rounded-2xl p-3.5">
+                    <span class="text-xs text-stone-300 block mb-1">Hari Ini</span>
+                    <p id="stat-today" class="font-display text-lg font-bold text-white truncate">Senin</p>
                 </div>
             </div>
         </div>
@@ -770,6 +941,7 @@
             var FIREBASE_ENDPOINT = 'https://xitkj2-a0b65-default-rtdb.firebaseio.com/kelasData.json';
             var STORAGE_KEY_CACHE = 'portal_xitkj2_cache_v2';
             var STORAGE_KEY_COMPLETED = 'portal_xitkj2_completed_v1';
+            var STORAGE_KEY_THEME = 'portal_xitkj2_theme_v1';
             var DAYS_OF_WEEK = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
             var MEMORY_CATEGORIES = ['Praktik Jaringan', 'Momen Kelas', 'Kegiatan Sekolah', 'Lomba/Event'];
             var MAX_MEMORY_BASE64_BYTES = 450 * 1024; // Batas aman ~450 KB agar sinkronisasi antar-HP cepat & stabil
@@ -1078,6 +1250,7 @@
                 activeTab: 'semua',
                 selectedScheduleDay: 'ALL',
                 selectedMemoryCategory: 'ALL',
+                theme: 'light', // 'light' | 'dark'
                 completedTaskIds: [],
                 isSaving: false,
                 isSyncing: false,
@@ -1363,89 +1536,116 @@
                 document.getElementById('hero-homeroom').textContent = s.homeroom;
                 document.getElementById('hero-room').textContent = s.room;
                 document.getElementById('footer-class-name').textContent = 'Portal Kelas ' + s.className;
+
+                var heroPhoto = document.getElementById('hero-group-photo');
+                var heroCenterPhoto = document.getElementById('hero-center-photo');
+                var groupMem = null;
+                for (var i = 0; i < state.memories.length; i++) {
+                    if (state.memories[i].category === 'Momen Kelas' && state.memories[i].imageUrl) {
+                        groupMem = state.memories[i];
+                        break;
+                    }
+                }
+                if (!groupMem && state.memories.length > 0 && state.memories[0].imageUrl) {
+                    groupMem = state.memories[0];
+                }
+                var fallbackGroupUrl = 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1600&q=85';
+                var activeGroupSrc = groupMem ? groupMem.imageUrl : fallbackGroupUrl;
+
+                if (heroPhoto) {
+                    heroPhoto.src = activeGroupSrc;
+                    heroPhoto.alt = 'Foto Bersama ' + s.className;
+                }
+                if (heroCenterPhoto) {
+                    heroCenterPhoto.src = activeGroupSrc;
+                    heroCenterPhoto.alt = 'Foto Bersama ' + s.className;
+                }
             }
 
             function renderRoleStatusBar() {
-                var bar = document.getElementById('access-status-bar');
                 var badge = document.getElementById('role-status-badge');
                 var dot = document.getElementById('role-status-dot');
                 var text = document.getElementById('role-status-text');
                 var desc = document.getElementById('role-permissions-desc');
 
-                var btnEditor = document.getElementById('btn-login-editor');
-                var btnAdmin = document.getElementById('btn-login-admin');
+                var btnLoginEditor = document.getElementById('btn-login-editor');
+                var btnLoginAdmin = document.getElementById('btn-login-admin');
                 var btnLogout = document.getElementById('btn-logout-role');
                 var btnSwitchAdmin = document.getElementById('btn-switch-to-admin');
-                var adminControls = document.getElementById('admin-only-controls');
+                var adminOnlyBar = document.getElementById('admin-only-controls');
+
+                var editorOrAdminEls = document.querySelectorAll('.editor-or-admin');
+                var adminOnlyEls = document.querySelectorAll('.admin-only');
 
                 if (state.role === 'admin') {
-                    bar.className = 'bg-amber-50/90 border-b border-amber-200 transition-colors';
-                    badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-200/80 text-amber-950 border border-amber-300';
-                    dot.className = 'w-2 h-2 rounded-full bg-amber-600 animate-pulse';
-                    text.textContent = 'Peran Aktif: ADMIN UTAMA (Kontrol Penuh)';
-                    desc.innerHTML = 'Hak akses: <strong>Tambah, Edit &amp; Hapus Semua Data (termasuk Kenangan)</strong>, <strong>Kelola Siswa</strong> &amp; <strong>Identitas/PIN</strong>.';
+                    badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300';
+                    dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-pulse';
+                    text.textContent = 'Peran Aktif: Admin Utama';
+                    desc.innerHTML = 'Hak akses: <strong>Kontrol Penuh</strong> (Tambah, edit, hapus seluruh data, kelola siswa, pengaturan PIN, &amp; backup JSON).';
 
-                    btnEditor.classList.add('hidden');
-                    btnAdmin.classList.add('hidden');
+                    btnLoginEditor.classList.add('hidden');
+                    btnLoginAdmin.classList.add('hidden');
                     btnLogout.classList.remove('hidden');
                     btnLogout.classList.add('inline-flex');
                     btnSwitchAdmin.classList.add('hidden');
-                    adminControls.classList.remove('hidden');
-                    adminControls.classList.add('flex');
-                } else if (state.role === 'editor') {
-                    bar.className = 'bg-teal-50/90 border-b border-teal-200 transition-colors';
-                    badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-teal-200/80 text-teal-950 border border-teal-300';
-                    dot.className = 'w-2 h-2 rounded-full bg-teal-600 animate-pulse';
-                    text.textContent = 'Peran Aktif: PENGEDIT (EDITOR)';
-                    desc.innerHTML = 'Hak akses: <strong>Tambah &amp; Edit Pengumuman, Jadwal, Piket, Tugas &amp; Kenang-Kenangan</strong> (Hapus permanen &amp; daftar siswa dikunci untuk Admin).';
+                    adminOnlyBar.classList.remove('hidden');
+                    adminOnlyBar.classList.add('flex');
 
-                    btnEditor.classList.add('hidden');
-                    btnAdmin.classList.add('hidden');
+                    for (var i = 0; i < editorOrAdminEls.length; i++) {
+                        editorOrAdminEls[i].classList.remove('hidden');
+                        editorOrAdminEls[i].classList.add('inline-flex');
+                    }
+                    for (var j = 0; j < adminOnlyEls.length; j++) {
+                        adminOnlyEls[j].classList.remove('hidden');
+                        if (adminOnlyEls[j].tagName === 'BUTTON') {
+                            adminOnlyEls[j].classList.add('inline-flex');
+                        }
+                    }
+                } else if (state.role === 'editor') {
+                    badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-teal-100 text-teal-900 border border-teal-300';
+                    dot.className = 'w-2 h-2 rounded-full bg-teal-500 animate-pulse';
+                    text.textContent = 'Peran Aktif: Pengedit (Editor)';
+                    desc.innerHTML = 'Hak akses: <strong>Tambah &amp; Edit</strong> Pengumuman, Jadwal, Piket, Tugas, dan Kenang-Kenangan (hapus data &amp; kelola siswa khusus Admin Utama).';
+
+                    btnLoginEditor.classList.add('hidden');
+                    btnLoginAdmin.classList.add('hidden');
                     btnLogout.classList.remove('hidden');
                     btnLogout.classList.add('inline-flex');
                     btnSwitchAdmin.classList.remove('hidden');
                     btnSwitchAdmin.classList.add('inline-flex');
-                    adminControls.classList.add('hidden');
-                    adminControls.classList.remove('flex');
+                    adminOnlyBar.classList.add('hidden');
+                    adminOnlyBar.classList.remove('flex');
+
+                    for (var k = 0; k < editorOrAdminEls.length; k++) {
+                        editorOrAdminEls[k].classList.remove('hidden');
+                        editorOrAdminEls[k].classList.add('inline-flex');
+                    }
+                    for (var m = 0; m < adminOnlyEls.length; m++) {
+                        adminOnlyEls[m].classList.add('hidden');
+                        adminOnlyEls[m].classList.remove('inline-flex');
+                    }
                 } else {
-                    bar.className = 'bg-white border-b border-slate-200 transition-colors';
                     badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200';
                     dot.className = 'w-2 h-2 rounded-full bg-slate-500';
                     text.textContent = 'Peran Aktif: Pengunjung Publik';
                     desc.innerHTML = 'Hak akses: <strong>Melihat Semua Konten Kelas &amp; Kenang-Kenangan</strong> &amp; <strong>Tandai Tugas Selesai Pribadi</strong>.';
 
-                    btnEditor.classList.remove('hidden');
-                    btnAdmin.classList.remove('hidden');
+                    btnLoginEditor.classList.remove('hidden');
+                    btnLoginAdmin.classList.remove('hidden');
                     btnLogout.classList.add('hidden');
                     btnLogout.classList.remove('inline-flex');
                     btnSwitchAdmin.classList.add('hidden');
-                    adminControls.classList.add('hidden');
-                    adminControls.classList.remove('flex');
-                }
+                    btnSwitchAdmin.classList.remove('inline-flex');
+                    adminOnlyBar.classList.add('hidden');
+                    adminOnlyBar.classList.remove('flex');
 
-                var editableEls = document.querySelectorAll('.editor-or-admin');
-                for (var i = 0; i < editableEls.length; i++) {
-                    if (canEditContent()) {
-                        editableEls[i].classList.remove('hidden');
-                        editableEls[i].classList.add('inline-flex');
-                    } else {
-                        editableEls[i].classList.add('hidden');
-                        editableEls[i].classList.remove('inline-flex');
+                    for (var n = 0; n < editorOrAdminEls.length; n++) {
+                        editorOrAdminEls[n].classList.add('hidden');
+                        editorOrAdminEls[n].classList.remove('inline-flex');
                     }
-                }
-
-                var adminEls = document.querySelectorAll('.admin-only');
-                for (var j = 0; j < adminEls.length; j++) {
-                    if (isAdmin()) {
-                        adminEls[j].classList.remove('hidden');
-                        if (adminEls[j].tagName === 'TH' || adminEls[j].tagName === 'TD') {
-                            adminEls[j].classList.add('table-cell');
-                        } else {
-                            adminEls[j].classList.add('inline-flex');
-                        }
-                    } else {
-                        adminEls[j].classList.add('hidden');
-                        adminEls[j].classList.remove('table-cell', 'inline-flex');
+                    for (var p = 0; p < adminOnlyEls.length; p++) {
+                        adminOnlyEls[p].classList.add('hidden');
+                        adminOnlyEls[p].classList.remove('inline-flex');
                     }
                 }
             }
@@ -1846,6 +2046,25 @@
             // =========================================================================
             // NAVIGATION TABS & MULTI-ROLE LOGIN (PUBLIK / PENGEDIT / ADMIN)
             // =========================================================================
+            window.selectHeroMenu = function (tabName) {
+                switchTab(tabName);
+                var targetMap = {
+                    piket: 'section-piket',
+                    jadwal: 'section-jadwal',
+                    tugas: 'section-tugas',
+                    kenangan: 'section-kenangan',
+                    anggota: 'section-anggota',
+                    semua: 'block-pengumuman-tugas'
+                };
+                var targetId = targetMap[tabName];
+                if (targetId) {
+                    var el = document.getElementById(targetId);
+                    if (el) {
+                        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                }
+            };
+
             window.switchTab = function (tabName) {
                 state.activeTab = tabName;
 
@@ -2461,175 +2680,164 @@
                 });
             };
 
-            // 7. Pengaturan Identitas & PIN (Admin Utama)
-            window.openSettingsModal = function () {
-                if (!isAdmin()) return;
-                var s = state.settings;
-                document.getElementById('set-class-name').value = s.className;
-                document.getElementById('set-academic-year').value = s.academicYear;
-                document.getElementById('set-school-name').value = s.schoolName;
-                document.getElementById('set-homeroom').value = s.homeroom;
-                document.getElementById('set-room').value = s.room;
-                document.getElementById('set-description').value = s.description;
-                document.getElementById('set-editor-pin').value = s.editorPin || 'edit123';
-                document.getElementById('set-admin-pin').value = s.adminPin || 'admin123';
-                openModal('modal-settings');
+            // =========================================================================
+            // MODAL, CONFIRMATION & TOAST HELPERS
+            // =========================================================================
+            window.openModal = function (modalId) {
+                var modal = document.getElementById(modalId);
+                if (!modal) return;
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
             };
 
-            window.saveClassSettings = function (e) {
-                e.preventDefault();
-                if (!isAdmin()) return;
-                state.settings = {
-                    className: document.getElementById('set-class-name').value.trim(),
-                    academicYear: document.getElementById('set-academic-year').value.trim(),
-                    schoolName: document.getElementById('set-school-name').value.trim(),
-                    homeroom: document.getElementById('set-homeroom').value.trim(),
-                    room: document.getElementById('set-room').value.trim(),
-                    description: document.getElementById('set-description').value.trim(),
-                    editorPin: document.getElementById('set-editor-pin').value.trim() || 'edit123',
-                    adminPin: document.getElementById('set-admin-pin').value.trim() || 'admin123'
-                };
-
-                closeModal('modal-settings');
-                renderAll();
-                saveDataToFirebase(true);
+            window.closeModal = function (modalId) {
+                var modal = document.getElementById(modalId);
+                if (!modal) return;
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
             };
 
-            // 8. Backup & Restore JSON
-            window.openBackupModal = function () {
-                if (!isAdmin()) return;
-                openModal('modal-backup');
-            };
+            window.openConfirm = function (title, message, onConfirmCallback) {
+                var titleEl = document.getElementById('confirm-title');
+                var msgEl = document.getElementById('confirm-message');
+                var yesBtn = document.getElementById('confirm-yes-btn');
 
-            window.exportDataJSON = function () {
-                var data = {
-                    exportedAt: new Date().toISOString(),
-                    settings: state.settings,
-                    announcements: state.announcements,
-                    schedules: state.schedules,
-                    pikets: state.pikets,
-                    tasks: state.tasks,
-                    memories: state.memories,
-                    members: state.members
-                };
-                var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-                var url = URL.createObjectURL(blob);
-                var a = document.createElement('a');
-                a.href = url;
-                a.download = 'backup-kelas-xi-tkj-2.json';
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                URL.revokeObjectURL(url);
-                showToast('File backup JSON berhasil diunduh!', 'success');
-            };
+                if (titleEl) titleEl.textContent = title || 'Konfirmasi Tindakan';
+                if (msgEl) msgEl.textContent = message || 'Apakah Anda yakin ingin melanjutkan?';
 
-            window.importDataJSON = function (e) {
-                var file = e.target.files && e.target.files[0];
-                if (!file) return;
-                var reader = new FileReader();
-                reader.onload = function (evt) {
-                    try {
-                        var parsed = JSON.parse(evt.target.result);
-                        if (!parsed.settings || !Array.isArray(parsed.announcements)) {
-                            throw new Error('Format file backup tidak valid.');
+                if (yesBtn) {
+                    var freshBtn = yesBtn.cloneNode(true);
+                    yesBtn.parentNode.replaceChild(freshBtn, yesBtn);
+                    freshBtn.addEventListener('click', function () {
+                        closeModal('modal-confirm');
+                        if (typeof onConfirmCallback === 'function') {
+                            onConfirmCallback();
                         }
-                        state.settings = Object.assign({}, state.settings, parsed.settings);
-                        state.announcements = parsed.announcements || [];
-                        state.schedules = parsed.schedules || [];
-                        state.pikets = parsed.pikets || {};
-                        state.tasks = parsed.tasks || [];
-                        state.memories = Array.isArray(parsed.memories) ? parsed.memories : state.memories;
-                        state.members = parsed.members || [];
-                        closeModal('modal-backup');
-                        renderAll();
-                        saveDataToFirebase(true);
-                    } catch (err) {
-                        showToast('Gagal memulihkan file: ' + err.message, 'error');
-                    }
-                    e.target.value = '';
-                };
-                reader.readAsText(file);
-            };
-
-            window.confirmResetDemoData = function () {
-                if (!isAdmin()) return;
-                openConfirm('Reset ke Data Awal XI TKJ 2?', 'Semua data di server Firebase akan dikembalikan ke data awal.', function () {
-                    var defaults = createDefaultDataset();
-                    state.settings = defaults.settings;
-                    state.announcements = defaults.announcements;
-                    state.schedules = defaults.schedules;
-                    state.pikets = defaults.pikets;
-                    state.tasks = defaults.tasks;
-                    state.memories = defaults.memories;
-                    state.members = defaults.members;
-                    renderAll();
-                    saveDataToFirebase(true);
-                });
-            };
-
-            window.renderMembers = renderMembers;
-
-            // =========================================================================
-            // MODAL & TOAST HELPERS
-            // =========================================================================
-            window.openModal = function (id) {
-                var el = document.getElementById(id);
-                if (el) {
-                    el.classList.remove('hidden');
-                    el.classList.add('flex');
+                    });
                 }
-            };
 
-            window.closeModal = function (id) {
-                var el = document.getElementById(id);
-                if (el) {
-                    el.classList.add('hidden');
-                    el.classList.remove('flex');
-                }
-            };
-
-            var pendingConfirmCallback = null;
-            window.openConfirm = function (title, message, onConfirm) {
-                document.getElementById('confirm-title').textContent = title;
-                document.getElementById('confirm-message').textContent = message;
-                pendingConfirmCallback = onConfirm;
                 openModal('modal-confirm');
             };
 
-            document.getElementById('confirm-yes-btn').addEventListener('click', function () {
-                closeModal('modal-confirm');
-                if (typeof pendingConfirmCallback === 'function') {
-                    pendingConfirmCallback();
-                    pendingConfirmCallback = null;
-                }
-            });
-
             function showToast(message, type) {
                 var container = document.getElementById('toast-container');
+                if (!container) return;
+
                 var toast = document.createElement('div');
-                var styles = {
-                    success: 'bg-emerald-600 text-white border-emerald-500',
-                    error: 'bg-rose-600 text-white border-rose-500',
-                    info: 'bg-slate-900 text-white border-slate-700'
-                };
-                toast.className = 'pointer-events-auto flex items-center justify-between gap-3 px-4 py-3 rounded-xl shadow-lg border text-sm font-medium animate-fade-in ' + (styles[type] || styles.info);
-                toast.innerHTML = '<span>' + escapeHtml(message) + '</span>';
+                var tone = type || 'info';
+                var styleClass = 'bg-slate-900 text-white border-slate-700';
+
+                if (tone === 'success') {
+                    styleClass = 'bg-emerald-700 text-white border-emerald-600';
+                } else if (tone === 'error') {
+                    styleClass = 'bg-rose-700 text-white border-rose-600';
+                } else if (tone === 'info') {
+                    styleClass = 'bg-indigo-700 text-white border-indigo-600';
+                }
+
+                toast.className = 'pointer-events-auto rounded-xl border px-4 py-3 text-xs sm:text-sm font-semibold shadow-xl transition-all duration-300 animate-fade-in ' + styleClass;
+                toast.textContent = message;
+
                 container.appendChild(toast);
 
                 setTimeout(function () {
                     toast.style.opacity = '0';
-                    toast.style.transition = 'opacity 0.25s ease';
+                    toast.style.transform = 'translateY(6px)';
                     setTimeout(function () {
-                        if (toast.parentNode) toast.parentNode.removeChild(toast);
+                        if (toast.parentNode) {
+                            toast.parentNode.removeChild(toast);
+                        }
                     }, 250);
                 }, 3200);
             }
+
+            // Tutup modal saat klik area gelap di luar kotak dialog
+            document.addEventListener('click', function (e) {
+                if (e.target && e.target.classList && e.target.classList.contains('modal-dialog')) {
+                    e.target.classList.add('hidden');
+                    e.target.classList.remove('flex');
+                }
+            });
+
+            // Tutup modal saat tombol Escape ditekan
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    var modals = document.querySelectorAll('.modal-dialog');
+                    for (var i = 0; i < modals.length; i++) {
+                        if (!modals[i].classList.contains('hidden')) {
+                            modals[i].classList.add('hidden');
+                            modals[i].classList.remove('flex');
+                        }
+                    }
+                }
+            });
+
+            // =========================================================================
+            // DARK / LIGHT THEME TOGGLE
+            // =========================================================================
+            function updateThemeToggleUI() {
+                var isDark = state.theme === 'dark';
+                var labelEl = document.getElementById('theme-toggle-label');
+                var iconEl = document.getElementById('theme-toggle-icon');
+                var btnEl = document.getElementById('btn-theme-toggle');
+
+                if (isDark) {
+                    document.documentElement.classList.add('dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                }
+
+                if (labelEl) {
+                    labelEl.textContent = isDark ? 'Mode Terang' : 'Mode Gelap';
+                }
+                if (iconEl) {
+                    iconEl.innerHTML = isDark
+                        ? '<svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>'
+                        : '<svg class="w-4 h-4 text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>';
+                }
+                if (btnEl) {
+                    btnEl.title = isDark ? 'Beralih ke Mode Terang' : 'Beralih ke Mode Gelap';
+                }
+            }
+
+            function loadThemePreference() {
+                try {
+                    var savedTheme = localStorage.getItem(STORAGE_KEY_THEME);
+                    if (savedTheme === 'dark' || savedTheme === 'light') {
+                        state.theme = savedTheme;
+                    } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                        state.theme = 'dark';
+                    } else {
+                        state.theme = 'light';
+                    }
+                } catch (e) {
+                    state.theme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+                }
+                updateThemeToggleUI();
+            }
+
+            window.toggleThemeMode = function () {
+                state.theme = state.theme === 'dark' ? 'light' : 'dark';
+                try {
+                    localStorage.setItem(STORAGE_KEY_THEME, state.theme);
+                } catch (e) {}
+                updateThemeToggleUI();
+                showToast(state.theme === 'dark' ? 'Mode Gelap diaktifkan.' : 'Mode Terang diaktifkan.', 'info');
+            };
+
+            // Sinkronkan perubahan tema antar-tab browser apabila pengguna mengubahnya di tab lain
+            window.addEventListener('storage', function (e) {
+                if (e.key === STORAGE_KEY_THEME && (e.newValue === 'dark' || e.newValue === 'light')) {
+                    state.theme = e.newValue;
+                    updateThemeToggleUI();
+                }
+            });
 
             // =========================================================================
             // INITIALIZATION & SMART 4-SECOND REAL-TIME POLLING
             // =========================================================================
             function initApp() {
+                loadThemePreference();
                 loadLocalCache();
                 renderAll();
                 syncFromFirebase(false);
