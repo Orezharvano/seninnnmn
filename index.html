@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portal Kelas Digital - XII IPA 1</title>
+    <title>Portal Kelas Digital - XI TKJ 2</title>\
     <!-- Tailwind CSS v3 CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Plus Jakarta Sans & Inter -->
@@ -37,8 +37,20 @@
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-900 min-h-screen flex flex-col">
 
-    <!-- Toast Notification Container (Pengganti alert()) -->
+    <!-- Toast Notification Container -->
     <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Banner Peringatan Firebase Rules (401/403) -->
+    <div id="firebase-rules-banner" class="hidden bg-rose-600 text-white border-b border-rose-700">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs sm:text-sm">
+            <div>
+                <strong>Akses Firebase Ditolak (401/403 Permission Denied):</strong> Buka Firebase Console &rarr; <em>Realtime Database</em> &rarr; tab <strong>Rules</strong>, lalu ubah menjadi <code class="bg-rose-800 px-1.5 py-0.5 rounded font-mono">".read": true, ".write": true</code> dan klik <strong>Publish</strong>.
+            </div>
+            <button onclick="syncFromFirebase(true)" class="px-3 py-1.5 rounded-lg bg-white text-rose-700 font-bold text-xs shrink-0 hover:bg-rose-50 transition">
+                Coba Hubungkan Lagi
+            </button>
+        </div>
+    </div>
 
     <!-- Top Navigation Bar -->
     <nav class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
@@ -53,12 +65,12 @@
                         </svg>
                     </div>
                     <div class="min-w-0">
-                        <span id="nav-class-name" class="font-display font-bold text-lg text-slate-900 tracking-tight block leading-none truncate">XII IPA 1</span>
-                        <div class="flex items-center gap-2 mt-1">
+                        <span id="nav-class-name" class="font-display font-bold text-lg text-slate-900 tracking-tight block leading-none truncate">XI TKJ 2</span>
+                        <div class="flex flex-wrap items-center gap-2 mt-1">
                             <span id="nav-academic-year" class="text-xs text-slate-500 font-medium truncate">TA 2026/2027</span>
-                            <span id="cloud-sync-pill" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
-                                <span id="cloud-sync-dot" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
-                                <span id="cloud-sync-label">Offline Lokal</span>
+                            <span id="cloud-sync-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-800 border border-sky-200">
+                                <span id="cloud-sync-dot" class="w-2 h-2 rounded-full bg-sky-500 animate-ping"></span>
+                                <span id="cloud-sync-label">Menghubungkan Cloud...</span>
                             </span>
                         </div>
                     </div>
@@ -66,12 +78,12 @@
 
                 <!-- Action & Role Login Buttons -->
                 <div class="flex items-center gap-2 shrink-0">
-                    <!-- Tombol Muat Ulang Data Cloud -->
-                    <button id="btn-sync-now" onclick="syncFromCloud(true)" title="Muat ulang data terbaru dari Cloud" class="hidden items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold transition-all bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 active:scale-95">
-                        <svg class="w-4 h-4 text-sky-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <!-- Tombol Refresh Data Manual -->
+                    <button id="btn-sync-now" onclick="syncFromFirebase(true)" title="Refresh data terbaru dari Firebase" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 active:scale-95">
+                        <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                         </svg>
-                        <span class="hidden md:inline">Muat Ulang Data</span>
+                        <span class="hidden md:inline">Refresh Data</span>
                     </button>
 
                     <!-- Tombol Login Pengedit -->
@@ -102,7 +114,7 @@
         </div>
     </nav>
 
-    <!-- Panel Informasi Peran & Hak Akses Aktif -->
+    <!-- Panel Status Hak Akses Aktif -->
     <div id="access-status-bar" class="bg-white border-b border-slate-200 transition-colors">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2.5">
@@ -117,25 +129,18 @@
 
             <!-- Kontrol Cepat Peran -->
             <div class="flex flex-wrap items-center gap-2">
-                <!-- Pindah ke Admin jika sedang mode Pengedit -->
                 <button id="btn-switch-to-admin" onclick="openLoginModal('admin')" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-semibold transition">
                     <span>Masuk sebagai Admin Utama</span>
                 </button>
 
                 <!-- Kontrol Khusus Admin Utama -->
                 <div id="admin-only-controls" class="hidden flex-wrap items-center gap-2">
-                    <button onclick="openCloudModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-xs transition">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/>
-                        </svg>
-                        <span>Sinkronisasi Cloud &amp; Link</span>
-                    </button>
                     <button onclick="openSettingsModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-xs transition">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
                         </svg>
-                        <span>Identitas &amp; PIN</span>
+                        <span>Identitas Kelas &amp; PIN</span>
                     </button>
                     <button onclick="openBackupModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold shadow-xs transition">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -144,7 +149,7 @@
                         <span>Backup / Restore JSON</span>
                     </button>
                     <button onclick="confirmResetDemoData()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition">
-                        <span>Reset Data</span>
+                        <span>Reset Data Awal</span>
                     </button>
                 </div>
             </div>
@@ -152,7 +157,7 @@
     </div>
 
     <!-- Hero Header Section -->
-    <header class="relative overflow-hidden bg-gradient-to-br from-indigo-900 via-indigo-800 to-blue-900 text-white">
+    <header class="relative overflow-hidden bg-gradient-to-br from-indigo-950 via-indigo-900 to-blue-900 text-white">
         <div class="absolute -top-24 -right-24 w-96 h-96 bg-indigo-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 pointer-events-none"></div>
         <div class="absolute -bottom-24 -left-24 w-80 h-80 bg-blue-400 rounded-full mix-blend-multiply filter blur-3xl opacity-20 pointer-events-none"></div>
 
@@ -160,20 +165,20 @@
             <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
                 <div class="max-w-2xl">
                     <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/30 border border-indigo-400/30 text-indigo-100 text-xs font-semibold mb-3">
-                        <span id="hero-school-name">SMA Negeri 1 Nusantara • Tahun Ajaran 2026/2027</span>
+                        <span id="hero-school-name">SMK Negeri 1 Nusantara • Teknik Komputer dan Jaringan</span>
                     </div>
                     <h1 id="hero-class-title" class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-white mb-2.5">
-                        Kelas XII IPA 1
+                        Kelas XI TKJ 2
                     </h1>
                     <p id="hero-class-desc" class="text-indigo-100/90 text-sm sm:text-base leading-relaxed mb-5">
-                        Portal informasi resmi kelas. Semua pengumuman penting, jadwal pelajaran harian, daftar piket kebersihan, tugas sekolah, serta struktur pengurus kelas ditampilkan lengkap di satu tempat.
+                        Portal informasi resmi kelas XI TKJ 2. Seluruh pengumuman penting, jadwal pelajaran produktif TKJ &amp; umum, daftar piket kebersihan, tugas/praktikum, serta struktur pengurus kelas tersinkronisasi real-time.
                     </p>
                     <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm text-indigo-100">
                         <div class="flex items-center gap-2 bg-white/10 px-3.5 py-2 rounded-xl backdrop-blur-sm">
-                            <span>Wali Kelas: <strong id="hero-homeroom" class="text-white">Ibu Dra. Siti Aminah, M.Pd.</strong></span>
+                            <span>Wali Kelas: <strong id="hero-homeroom" class="text-white">Bpk. Hendra Kusuma, S.Kom., M.T.</strong></span>
                         </div>
                         <div class="flex items-center gap-2 bg-white/10 px-3.5 py-2 rounded-xl backdrop-blur-sm">
-                            <span>Ruang: <strong id="hero-room" class="text-white">Gedung B - Lt. 2</strong></span>
+                            <span>Ruang / Lab: <strong id="hero-room" class="text-white">Lab Jaringan 2 &amp; R. XII-2</strong></span>
                         </div>
                     </div>
                 </div>
@@ -185,7 +190,7 @@
                         <p id="stat-announcements" class="font-display text-2xl font-bold text-white">0</p>
                     </div>
                     <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3.5">
-                        <span class="text-xs font-medium text-indigo-200 block mb-1">Tugas Aktif</span>
+                        <span class="text-xs font-medium text-indigo-200 block mb-1">Tugas &amp; Praktikum</span>
                         <p id="stat-tasks" class="font-display text-2xl font-bold text-white">0</p>
                     </div>
                     <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3.5">
@@ -267,7 +272,7 @@
         <section id="section-jadwal" class="space-y-5 animate-fade-in pt-4 border-t border-slate-200/80">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-900">Jadwal Pelajaran Kelas</h2>
+                    <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-900">Jadwal Pelajaran Kelas XI TKJ 2</h2>
                     <p class="text-xs sm:text-sm text-slate-500">Tampilkan seluruh hari (Senin – Sabtu) sekaligus atau saring per hari</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
@@ -285,7 +290,7 @@
         <section id="section-piket" class="space-y-5 animate-fade-in pt-4 border-t border-slate-200/80">
             <div>
                 <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-900">Jadwal Piket Kebersihan (Senin – Sabtu)</h2>
-                <p class="text-xs sm:text-sm text-slate-500">Daftar petugas piket kebersihan kelas setiap hari</p>
+                <p class="text-xs sm:text-sm text-slate-500">Daftar petugas piket kebersihan ruang kelas &amp; lab setiap hari</p>
             </div>
             <div id="piket-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
         </section>
@@ -295,7 +300,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                     <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-900">Struktur Pengurus &amp; Daftar Siswa</h2>
-                    <p class="text-xs sm:text-sm text-slate-500">Pengurus inti dan seluruh anggota kelas</p>
+                    <p class="text-xs sm:text-sm text-slate-500">Pengurus inti dan seluruh anggota kelas XI TKJ 2</p>
                 </div>
                 <button onclick="openMemberModal()" class="admin-only hidden items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition self-start sm:self-auto">
                     <span>+ Tambah Siswa / Pengurus</span>
@@ -335,8 +340,8 @@
     <footer class="bg-white border-t border-slate-200 mt-12 py-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500">
             <div>
-                <span class="font-semibold text-slate-700" id="footer-class-name">Portal Kelas XII IPA 1</span>
-                <span>&copy; 2026</span>
+                <span class="font-semibold text-slate-700" id="footer-class-name">Portal Kelas XI TKJ 2</span>
+                <span>&copy; 2026 • Firebase Realtime Cloud</span>
             </div>
             <div class="text-xs text-slate-500">
                 Hak Akses: <strong>Publik</strong> • <strong>Pengedit</strong> (<code class="bg-slate-100 px-1.5 py-0.5 rounded">edit123</code>) • <strong>Admin</strong> (<code class="bg-slate-100 px-1.5 py-0.5 rounded">admin123</code>)
@@ -378,7 +383,7 @@
                 <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-100 text-xs text-indigo-800 leading-relaxed">
                     <strong>PIN Default:</strong><br>
                     • Pengedit (Editor): <code class="px-1.5 py-0.5 bg-white rounded border border-indigo-200 font-bold">edit123</code> (Tambah &amp; edit Pengumuman, Jadwal, Piket, Tugas)<br>
-                    • Admin Utama: <code class="px-1.5 py-0.5 bg-white rounded border border-indigo-200 font-bold">admin123</code> (Akses penuh + Hapus data, Siswa, Cloud &amp; PIN)
+                    • Admin Utama: <code class="px-1.5 py-0.5 bg-white rounded border border-indigo-200 font-bold">admin123</code> (Akses penuh + Hapus data, Siswa &amp; Pengaturan PIN)
                 </div>
 
                 <div class="flex items-center justify-end gap-2 pt-2">
@@ -400,14 +405,14 @@
                 <input type="hidden" id="ann-id">
                 <div>
                     <label class="block text-sm font-semibold text-slate-700 mb-1">Judul Pengumuman</label>
-                    <input type="text" id="ann-title" required placeholder="Contoh: Jadwal Penilaian Tengah Semester" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    <input type="text" id="ann-title" required placeholder="Contoh: Praktikum Konfigurasi VLAN Mikrotik" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-sm font-semibold text-slate-700 mb-1">Kategori</label>
                         <select id="ann-category" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none">
                             <option value="Penting">Penting</option>
-                            <option value="Akademik">Akademik</option>
+                            <option value="Akademik">Akademik / Praktikum</option>
                             <option value="Kegiatan">Kegiatan Kelas</option>
                             <option value="Info Umum">Info Umum</option>
                         </select>
@@ -423,7 +428,7 @@
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" onclick="closeModal('modal-announcement')" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
-                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm">Simpan</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm">Simpan ke Cloud</button>
                 </div>
             </form>
         </div>
@@ -451,15 +456,15 @@
                 </div>
                 <div>
                     <label class="block text-sm font-semibold text-slate-700 mb-1">Jam Pelajaran</label>
-                    <input type="text" id="sched-time" required placeholder="Contoh: 07:00 - 08:30" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    <input type="text" id="sched-time" required placeholder="Contoh: 07:00 - 09:15" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
                 </div>
                 <div>
                     <label class="block text-sm font-semibold text-slate-700 mb-1">Mata Pelajaran</label>
-                    <input type="text" id="sched-subject" required placeholder="Contoh: Matematika Peminatan" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    <input type="text" id="sched-subject" required placeholder="Contoh: Administrasi Infrastruktur Jaringan" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
                 </div>
                 <div>
                     <label class="block text-sm font-semibold text-slate-700 mb-1">Nama Guru Pengampu</label>
-                    <input type="text" id="sched-teacher" required placeholder="Contoh: Bpk. Budi Santoso, S.Pd." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    <input type="text" id="sched-teacher" required placeholder="Contoh: Bpk. Hendra Kusuma, S.Kom." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" onclick="closeModal('modal-schedule')" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
@@ -502,11 +507,11 @@
                 <input type="hidden" id="task-id">
                 <div>
                     <label class="block text-sm font-semibold text-slate-700 mb-1">Mata Pelajaran</label>
-                    <input type="text" id="task-subject" required placeholder="Contoh: Fisika" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    <input type="text" id="task-subject" required placeholder="Contoh: Administrasi Sistem Jaringan" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
                 </div>
                 <div>
                     <label class="block text-sm font-semibold text-slate-700 mb-1">Judul / Topik Tugas</label>
-                    <input type="text" id="task-title" required placeholder="Contoh: Laporan Praktikum Listrik Dinamis" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    <input type="text" id="task-title" required placeholder="Contoh: Konfigurasi DNS & Web Server Debian" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
                 </div>
                 <div>
                     <label class="block text-sm font-semibold text-slate-700 mb-1">Tenggat Waktu (Deadline)</label>
@@ -551,9 +556,9 @@
                         <option value="Wakil Ketua Kelas">Wakil Ketua Kelas</option>
                         <option value="Sekretaris">Sekretaris</option>
                         <option value="Bendahara">Bendahara</option>
+                        <option value="Koordinator Lab TKJ">Koordinator Lab TKJ</option>
                         <option value="Seksi Kebersihan">Seksi Kebersihan</option>
                         <option value="Seksi Keamanan">Seksi Keamanan</option>
-                        <option value="Seksi Kerohanian">Seksi Kerohanian</option>
                     </select>
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
@@ -583,7 +588,7 @@
                     </div>
                 </div>
                 <div>
-                    <label class="block text-sm font-semibold text-slate-700 mb-1">Nama Sekolah / Institusi</label>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Nama Sekolah / Jurusan</label>
                     <input type="text" id="set-school-name" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -592,7 +597,7 @@
                         <input type="text" id="set-homeroom" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
                     </div>
                     <div>
-                        <label class="block text-sm font-semibold text-slate-700 mb-1">Lokasi Ruang Kelas</label>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">Lokasi Ruang / Lab</label>
                         <input type="text" id="set-room" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
                     </div>
                 </div>
@@ -626,7 +631,7 @@
                 <button onclick="closeModal('modal-backup')" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100 text-sm font-bold">✕</button>
             </div>
             <p class="text-xs text-slate-600 leading-relaxed mb-4">
-                Simpan seluruh data kelas ke dalam file <code>.json</code> atau pulihkan dari file cadangan yang sudah diunduh sebelumnya.
+                Unduh salinan seluruh data kelas XI TKJ 2 ke dalam file <code>.json</code> atau pulihkan dari file cadangan.
             </p>
             <div class="flex flex-col gap-3">
                 <button type="button" onclick="exportDataJSON()" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
@@ -652,118 +657,17 @@
         </div>
     </div>
 
-    <!-- 10. Modal Pengaturan Sinkronisasi Cloud Online & Salin Link Otomatis -->
-    <div id="modal-cloud" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-        <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-slate-100 animate-fade-in max-h-[92vh] overflow-y-auto">
-            <div class="flex items-center justify-between mb-4">
-                <div>
-                    <h3 class="font-display font-bold text-lg text-slate-900">Sinkronisasi Cloud Online (Multi-HP)</h3>
-                    <p class="text-xs text-slate-500">Hubungkan ke Cloud agar semua perubahan langsung tampil di semua HP teman sekelas</p>
-                </div>
-                <button onclick="closeModal('modal-cloud')" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100 text-sm font-bold">✕</button>
-            </div>
-
-            <!-- Pilihan Provider Cloud -->
-            <div class="grid grid-cols-3 gap-2 p-1 bg-slate-100 rounded-xl mb-4">
-                <button type="button" id="cloud-tab-none" onclick="setCloudProviderForm('none')" class="py-2 rounded-lg text-xs font-bold transition">
-                    Offline Lokal
-                </button>
-                <button type="button" id="cloud-tab-firebase" onclick="setCloudProviderForm('firebase')" class="py-2 rounded-lg text-xs font-bold transition">
-                    Firebase RTDB
-                </button>
-                <button type="button" id="cloud-tab-jsonbin" onclick="setCloudProviderForm('jsonbin')" class="py-2 rounded-lg text-xs font-bold transition">
-                    JSONBin.io
-                </button>
-            </div>
-
-            <form onsubmit="saveCloudConfig(event)" class="space-y-4">
-                <input type="hidden" id="cloud-provider-input" value="none">
-
-                <!-- Panel Offline Lokal -->
-                <div id="cloud-panel-none" class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 leading-relaxed">
-                    Saat ini data hanya tersimpan di browser perangkat ini saja (<code>localStorage</code>). Pilih <strong>Firebase RTDB</strong> atau <strong>JSONBin.io</strong> di atas agar perubahan tersimpan online dan otomatis sinkron ke semua HP.
-                </div>
-
-                <!-- Panel Firebase Realtime Database -->
-                <div id="cloud-panel-firebase" class="hidden space-y-3">
-                    <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed">
-                        <strong>Cara Cepat Firebase Realtime Database (Gratis):</strong><br>
-                        1. Buka <strong>console.firebase.google.com</strong> &rarr; buat proyek &rarr; <strong>Realtime Database</strong> &rarr; pilih <em>Start in test mode</em>.<br>
-                        2. Salin URL database kamu (contoh: <code>https://kelas-kita-default-rtdb.asia-southeast1.firebasedatabase.app</code>).
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Firebase Realtime Database URL</label>
-                        <input type="url" id="firebase-db-url" placeholder="https://kelas-kita-default-rtdb.asia-southeast1.firebasedatabase.app" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
-                    </div>
-                </div>
-
-                <!-- Panel JSONBin.io -->
-                <div id="cloud-panel-jsonbin" class="hidden space-y-3">
-                    <div class="p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-900 leading-relaxed">
-                        <strong>Cara Cepat JSONBin.io (Gratis):</strong><br>
-                        1. Buka <strong>jsonbin.io</strong> &rarr; Login &rarr; klik <strong>Create Bin</strong> (isi <code>{"init":true}</code>) lalu salin <strong>Bin ID</strong>.<br>
-                        2. Buka menu <strong>API Keys</strong> &rarr; salin <strong>X-Master-Key</strong>.
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">JSONBin Bin ID</label>
-                        <input type="text" id="jsonbin-bin-id" placeholder="Contoh: 674a8f90ad19ca34f8c12345" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">JSONBin Master Key / API Key</label>
-                        <input type="text" id="jsonbin-api-key" placeholder="Contoh: $2a$10$..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
-                    </div>
-                </div>
-
-                <!-- Kotak Salin Link Cloud Otomatis -->
-                <div id="share-link-box" class="hidden pt-3 border-t border-slate-200 space-y-2">
-                    <label class="block text-xs font-bold text-emerald-800">Salin Link Cloud Otomatis (Bagikan ke Grup Kelas):</label>
-                    <p class="text-[11px] text-slate-500">Teman yang membuka tautan ini di HP lain otomatis terhubung ke database Cloud kelas tanpa perlu pengaturan manual.</p>
-                    <div class="flex gap-2">
-                        <input type="text" id="cloud-share-url-output" readonly class="flex-1 px-3 py-2 rounded-xl bg-emerald-50/60 border border-emerald-200 text-xs text-slate-700 font-mono">
-                        <button type="button" onclick="copyCloudShareUrl()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0 transition">
-                            Salin Link
-                        </button>
-                    </div>
-                </div>
-
-                <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
-                    <button type="button" id="btn-push-now" onclick="pushToCloud(true)" class="hidden px-3.5 py-2.5 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition">
-                        Kirim Data ke Cloud Sekarang
-                    </button>
-                    <div class="flex items-center gap-2 ml-auto">
-                        <button type="button" onclick="closeModal('modal-cloud')" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Tutup</button>
-                        <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-sky-600 hover:bg-sky-700 text-white shadow-sm">Simpan &amp; Hubungkan</button>
-                    </div>
-                </div>
-            </form>
-        </div>
-    </div>
-
     <!-- ======================================================= -->
-    <!-- MANDIRI JAVASCRIPT ENGINE (BEBAS ERROR VERCEL)          -->
+    <!-- MANDIRI JAVASCRIPT ENGINE + FIREBASE REALTIME CLOUD     -->
     <!-- ======================================================= -->
     <script>
         (function () {
             'use strict';
 
-            /**
-             * OPSIONAL: TANAMKAN KONFIGURASI CLOUD PERMANEN DI SINI SEBELUM UPLOAD KE VERCEL
-             * Jika diisi, seluruh pengunjung website otomatis terhubung ke Cloud tanpa perlu parameter URL.
-             * Contoh Firebase:
-             *   provider: 'firebase', firebaseUrl: 'https://nama-proyek-default-rtdb.asia-southeast1.firebasedatabase.app'
-             * Contoh JSONBin:
-             *   provider: 'jsonbin', binId: '674a8f...', apiKey: '$2a$10$...'
-             */
-            var DEFAULT_CLOUD_CONFIG = {
-                provider: 'none', // 'none' | 'firebase' | 'jsonbin'
-                firebaseUrl: '',
-                binId: '',
-                apiKey: ''
-            };
-
-            var STORAGE_KEY_DATA = 'portal_kelas_digital_v4';
-            var STORAGE_KEY_COMPLETED = 'portal_kelas_completed_v4';
-            var STORAGE_KEY_CLOUD = 'portal_kelas_cloud_cfg_v4';
+            // Endpoint Permanen Firebase Realtime Database XI TKJ 2
+            var FIREBASE_ENDPOINT = 'https://xitkj2-a0b65-default-rtdb.firebaseio.com/kelasData.json';
+            var STORAGE_KEY_CACHE = 'portal_xitkj2_cache_v1';
+            var STORAGE_KEY_COMPLETED = 'portal_xitkj2_completed_v1';
             var DAYS_OF_WEEK = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 
             function getTodayName() {
@@ -772,58 +676,60 @@
                 return map[dayIndex] || 'Senin';
             }
 
+            // Data Bawaan Khusus Kelas XI TKJ 2 (Teknik Komputer dan Jaringan)
             function createDefaultDataset() {
                 return {
+                    updatedAt: Date.now(),
                     settings: {
-                        className: 'XII IPA 1',
+                        className: 'XI TKJ 2',
                         academicYear: '2026/2027',
-                        schoolName: 'SMA Negeri 1 Nusantara',
-                        homeroom: 'Ibu Dra. Siti Aminah, M.Pd.',
-                        room: 'Gedung B - Lt. 2',
-                        description: 'Portal informasi resmi kelas. Semua pengumuman penting, jadwal pelajaran harian, daftar piket kebersihan, tugas sekolah, serta struktur pengurus kelas ditampilkan lengkap di satu tempat.',
+                        schoolName: 'SMK Negeri 1 Nusantara • Teknik Komputer dan Jaringan',
+                        homeroom: 'Bpk. Hendra Kusuma, S.Kom., M.T.',
+                        room: 'Lab Jaringan 2 & R. XI-TKJ2',
+                        description: 'Portal informasi resmi kelas XI TKJ 2. Seluruh pengumuman penting, jadwal pelajaran produktif TKJ & umum, daftar piket kebersihan, tugas/praktikum, serta struktur pengurus kelas tersinkronisasi real-time.',
                         editorPin: 'edit123',
                         adminPin: 'admin123'
                     },
                     announcements: [
                         {
                             id: 'ann-1',
-                            title: 'Persiapan Penilaian Tengah Semester (PTS) Ganjil',
-                            category: 'Penting',
-                            author: 'Wali Kelas',
-                            content: 'Diberitahukan kepada seluruh siswa kelas XII IPA 1 bahwa PTS akan dilaksanakan mulai Senin depan. Harap menjaga kesehatan dan mempersiapkan materi ujian dengan baik.',
+                            title: 'Praktikum Konfigurasi VLAN & Inter-VLAN Routing Mikrotik',
+                            category: 'Akademik',
+                            author: 'Wali Kelas / Guru AIJ',
+                            content: 'Diberitahukan kepada seluruh siswa XI TKJ 2 bahwa praktikum AIJ besok dilaksanakan di Lab Jaringan 2. Setiap kelompok wajib membawa kabel UTP Cat6 crimping straight dan crossover masing-masing.',
                             createdAt: Date.now() - 3600000 * 2
                         },
                         {
                             id: 'ann-2',
-                            title: 'Pengumpulan Kas Kelas Bulan Ini',
+                            title: 'Iuran Kas Kelas & Perawatan Peralatan Lab',
                             category: 'Info Umum',
                             author: 'Bendahara (Pengedit)',
-                            content: 'Iuran kas kelas mingguan sebesar Rp 5.000 dapat dibayarkan kepada Nabila paling lambat hari Jumat untuk keperluan perlengkapan kebersihan dan P3K kelas.',
+                            content: 'Iuran kas kelas mingguan sebesar Rp 5.000 dikumpulkan paling lambat hari Jumat kepada Nabila untuk keperluan konektor RJ-45 cadangan, alat kebersihan, dan P3K kelas.',
                             createdAt: Date.now() - 3600000 * 24
                         },
                         {
                             id: 'ann-3',
-                            title: 'Kerja Bakti Dekorasi & Mading Kelas',
-                            category: 'Kegiatan',
+                            title: 'Piket Kebersihan & Pengecekan PC Lab Jaringan',
+                            category: 'Penting',
                             author: 'Ketua Kelas',
-                            content: 'Hari Sabtu sepulang sekolah kita akan mengadakan kerja bakti ringan memperbarui mading kelas dan merapikan pojok baca.',
+                            content: 'Petugas piket harian dimohon memastikan seluruh PC klien dan RouterBoard di Lab Jaringan 2 sudah dimatikan (shutdown) dan kabel tertata rapi sebelum pulang.',
                             createdAt: Date.now() - 3600000 * 48
                         }
                     ],
                     schedules: [
                         { id: 'sch-1', day: 'Senin', time: '07:00 - 07:45', subject: 'Upacara Bendera', teacher: 'Pembina Upacara' },
-                        { id: 'sch-2', day: 'Senin', time: '07:45 - 09:15', subject: 'Matematika Peminatan', teacher: 'Bpk. Drs. Hendra Wijaya' },
-                        { id: 'sch-3', day: 'Senin', time: '09:30 - 11:00', subject: 'Fisika', teacher: 'Ibu Rina Kartika, S.Pd., M.Si.' },
-                        { id: 'sch-4', day: 'Selasa', time: '07:00 - 08:30', subject: 'Kimia', teacher: 'Ibu Dra. Siti Aminah, M.Pd.' },
-                        { id: 'sch-5', day: 'Selasa', time: '08:30 - 10:00', subject: 'Biologi', teacher: 'Bpk. Dr. Wahyu Nugroho' },
-                        { id: 'sch-6', day: 'Selasa', time: '10:15 - 11:45', subject: 'Bahasa Inggris', teacher: 'Miss Clara Anindita, S.Pd.' },
-                        { id: 'sch-7', day: 'Rabu', time: '07:00 - 08:30', subject: 'Matematika Wajib', teacher: 'Ibu Dewi Lestari, S.Pd.' },
-                        { id: 'sch-8', day: 'Rabu', time: '08:30 - 10:00', subject: 'Sejarah Indonesia', teacher: 'Bpk. Bambang Sutrisno, S.Pd.' },
+                        { id: 'sch-2', day: 'Senin', time: '07:45 - 10:00', subject: 'Administrasi Infrastruktur Jaringan (AIJ)', teacher: 'Bpk. Hendra Kusuma, S.Kom., M.T.' },
+                        { id: 'sch-3', day: 'Senin', time: '10:15 - 12:30', subject: 'Teknologi Layanan Jaringan (TLJ)', teacher: 'Ibu Rina Kartika, S.Kom.' },
+                        { id: 'sch-4', day: 'Selasa', time: '07:00 - 09:15', subject: 'Administrasi Sistem Jaringan (ASJ)', teacher: 'Bpk. Reza Pratama, S.Kom.' },
+                        { id: 'sch-5', day: 'Selasa', time: '09:30 - 11:00', subject: 'Matematika', teacher: 'Ibu Dewi Lestari, S.Pd.' },
+                        { id: 'sch-6', day: 'Selasa', time: '11:00 - 12:30', subject: 'Bahasa Inggris Teknik', teacher: 'Miss Clara Anindita, S.Pd.' },
+                        { id: 'sch-7', day: 'Rabu', time: '07:00 - 09:15', subject: 'Teknologi Jaringan Berbasis Luas (WAN)', teacher: 'Bpk. Hendra Kusuma, S.Kom., M.T.' },
+                        { id: 'sch-8', day: 'Rabu', time: '09:30 - 11:00', subject: 'Produk Kreatif & Kewirausahaan (PKK)', teacher: 'Ibu Sri Wahyuni, S.E.' },
                         { id: 'sch-9', day: 'Kamis', time: '07:00 - 08:30', subject: 'Penjasorkes', teacher: 'Bpk. Dedi Kurniawan, S.Or.' },
-                        { id: 'sch-10', day: 'Kamis', time: '08:30 - 10:00', subject: 'Bahasa Indonesia', teacher: 'Bpk. Ahmad Fauzan, M.Pd.' },
-                        { id: 'sch-11', day: 'Jumat', time: '07:00 - 08:30', subject: 'PPKn', teacher: 'Ibu Sri Wahyuni, S.H.' },
-                        { id: 'sch-12', day: 'Jumat', time: '08:30 - 10:00', subject: 'Informatika / TIK', teacher: 'Bpk. Reza Pratama, S.Kom.' },
-                        { id: 'sch-13', day: 'Sabtu', time: '07:30 - 09:30', subject: 'Ekstrakurikuler & Pramuka', teacher: 'Tim Pembina Ekskul' }
+                        { id: 'sch-10', day: 'Kamis', time: '08:45 - 10:15', subject: 'Bahasa Indonesia', teacher: 'Bpk. Ahmad Fauzan, M.Pd.' },
+                        { id: 'sch-11', day: 'Jumat', time: '07:00 - 08:30', subject: 'PPKn & Sejarah Indonesia', teacher: 'Bpk. Bambang Sutrisno, S.Pd.' },
+                        { id: 'sch-12', day: 'Jumat', time: '08:45 - 10:30', subject: 'Keamanan Jaringan & Fiber Optik', teacher: 'Bpk. Reza Pratama, S.Kom.' },
+                        { id: 'sch-13', day: 'Sabtu', time: '07:30 - 09:30', subject: 'Ekstrakurikuler IT Club & Pramuka', teacher: 'Tim Pembina Ekskul' }
                     ],
                     pikets: {
                         Senin: ['Raka Aditya', 'Nabila Putri', 'Fajar Ramadhan', 'Salsa Bila', 'Kevin Pratama'],
@@ -831,29 +737,29 @@
                         Rabu: ['Rizky Febrian', 'Putri Ayu', 'Galih Prakoso', 'Maya Anggraini', 'Farhan Hakim'],
                         Kamis: ['Dinda Larasati', 'Arif Hidayat', 'Tari Wulandari', 'Ilham Akbar', 'Nadia Safira'],
                         Jumat: ['Bayu Setiawan', 'Anisa Fitri', 'Yoga Pratama', 'Melati Sukma', 'Hendra Gunawan'],
-                        Sabtu: ['Seluruh Pengurus Inti & Perwakilan Kelompok']
+                        Sabtu: ['Seluruh Pengurus Inti & Koordinator Lab TKJ']
                     },
                     tasks: [
                         {
                             id: 'tsk-1',
-                            subject: 'Fisika',
-                            title: 'Laporan Praktikum Rangkaian Arus Searah (DC)',
+                            subject: 'Administrasi Infrastruktur Jaringan',
+                            title: 'Topologi & Script Konfigurasi DHCP + Hotspot Mikrotik',
                             deadline: new Date(Date.now() + 86400000 * 2).toISOString().split('T')[0],
-                            description: 'Diketik rapi format PDF dan dicetak, dikumpulkan per kelompok saat jam pelajaran Fisika.'
+                            description: 'Export file konfigurasi (.rsc) dan screenshot hasil pengujian ping klien ke dalam laporan PDF.'
                         },
                         {
                             id: 'tsk-2',
-                            subject: 'Kimia',
-                            title: 'Latihan Soal Sifat Koligatif Larutan (Hal. 45-48)',
+                            subject: 'Administrasi Sistem Jaringan',
+                            title: 'Instalasi & Konfigurasi DNS Server (Bind9) di Debian 12',
                             deadline: new Date(Date.now() + 86400000 * 4).toISOString().split('T')[0],
-                            description: 'Kerjakan di buku tugas beserta cara penyelesaiannya secara lengkap.'
+                            description: 'Demonstrasi langsung di mesin virtual VirtualBox saat jam praktikum ASJ.'
                         },
                         {
                             id: 'tsk-3',
-                            subject: 'Bahasa Inggris',
-                            title: 'Membuat Teks Analytical Exposition',
+                            subject: 'Teknologi Layanan Jaringan',
+                            title: 'Simulasi Server VoIP Asterisk & Zoiper di Cisco Packet Tracer',
                             deadline: new Date(Date.now() + 86400000 * 6).toISOString().split('T')[0],
-                            description: 'Tema bebas seputar teknologi atau lingkungan pendidikan (minimal 300 kata).'
+                            description: 'Minimal 4 dial-peer extension saling terhubung dan dapat melakukan panggilan suara.'
                         }
                     ],
                     members: [
@@ -861,9 +767,9 @@
                         { id: 'mem-2', absen: 2, name: 'Alya Rahma Sari', role: 'Wakil Ketua Kelas' },
                         { id: 'mem-3', absen: 3, name: 'Dinda Larasati', role: 'Sekretaris' },
                         { id: 'mem-4', absen: 4, name: 'Nabila Putri Az-Zahra', role: 'Bendahara' },
-                        { id: 'mem-5', absen: 5, name: 'Fajar Ramadhan', role: 'Seksi Kebersihan' },
-                        { id: 'mem-6', absen: 6, name: 'Bagas Kara Wijaya', role: 'Seksi Keamanan' },
-                        { id: 'mem-7', absen: 7, name: 'Anisa Fitriani', role: 'Seksi Kerohanian' },
+                        { id: 'mem-5', absen: 5, name: 'Fajar Ramadhan', role: 'Koordinator Lab TKJ' },
+                        { id: 'mem-6', absen: 6, name: 'Bagas Kara Wijaya', role: 'Seksi Kebersihan' },
+                        { id: 'mem-7', absen: 7, name: 'Anisa Fitriani', role: 'Seksi Keamanan' },
                         { id: 'mem-8', absen: 8, name: 'Dimas Saputra', role: 'Anggota Kelas' },
                         { id: 'mem-9', absen: 9, name: 'Citra Kirana Dewi', role: 'Anggota Kelas' },
                         { id: 'mem-10', absen: 10, name: 'Rizky Febrian', role: 'Anggota Kelas' }
@@ -871,20 +777,16 @@
                 };
             }
 
-            // State Aplikasi (role: 'public' | 'editor' | 'admin')
+            // State Aplikasi
             var state = {
-                role: 'public',
+                role: 'public', // 'public' | 'editor' | 'admin'
                 activeTab: 'semua',
                 selectedScheduleDay: 'ALL',
                 completedTaskIds: [],
-                cloud: {
-                    provider: 'none', // 'none' | 'firebase' | 'jsonbin'
-                    firebaseUrl: '',
-                    binId: '',
-                    apiKey: '',
-                    status: 'local', // 'local' | 'syncing' | 'connected' | 'error'
-                    lastSync: null
-                },
+                isSaving: false,
+                isSyncing: false,
+                lastRemoteTimestamp: 0,
+                cloudStatus: 'connecting', // 'connecting' | 'connected' | 'saving' | 'error'
                 settings: {},
                 announcements: [],
                 schedules: [],
@@ -893,107 +795,10 @@
                 members: []
             };
 
-            // Safe Base64 UTF-8 Encode/Decode untuk parameter URL
-            function encodeCloudPayload(obj) {
-                var jsonStr = JSON.stringify(obj);
-                var bytes = new TextEncoder().encode(jsonStr);
-                var binary = '';
-                for (var i = 0; i < bytes.length; i++) {
-                    binary += String.fromCharCode(bytes[i]);
-                }
-                return btoa(binary);
-            }
-
-            function decodeCloudPayload(b64) {
-                var binary = atob(b64);
-                var bytes = new Uint8Array(binary.length);
-                for (var i = 0; i < binary.length; i++) {
-                    bytes[i] = binary.charCodeAt(i);
-                }
-                var jsonStr = new TextDecoder().decode(bytes);
-                return JSON.parse(jsonStr);
-            }
-
-            function parseCloudConfigFromUrl() {
-                try {
-                    var params = new URLSearchParams(window.location.search);
-                    var encoded = params.get('cloud');
-                    if (!encoded) return null;
-                    var cfg = decodeCloudPayload(encoded);
-                    if (cfg && (cfg.provider === 'jsonbin' || cfg.provider === 'firebase')) {
-                        return cfg;
-                    }
-                } catch (e) {}
-                return null;
-            }
-
-            function loadCloudConfig() {
-                // 1. Prioritas tertinggi: parameter ?cloud=... di URL (tautan dibagikan ke teman)
-                var fromUrl = parseCloudConfigFromUrl();
-                if (fromUrl) {
-                    state.cloud.provider = fromUrl.provider;
-                    state.cloud.binId = fromUrl.binId || '';
-                    state.cloud.apiKey = fromUrl.apiKey || '';
-                    state.cloud.firebaseUrl = fromUrl.firebaseUrl || '';
-                    saveCloudConfigLocal();
-                    return;
-                }
-
-                // 2. Prioritas kedua: tersimpan di localStorage browser
-                try {
-                    var raw = localStorage.getItem(STORAGE_KEY_CLOUD);
-                    if (raw) {
-                        var parsed = JSON.parse(raw);
-                        if (parsed && parsed.provider && parsed.provider !== 'none') {
-                            state.cloud.provider = parsed.provider;
-                            state.cloud.binId = parsed.binId || '';
-                            state.cloud.apiKey = parsed.apiKey || '';
-                            state.cloud.firebaseUrl = parsed.firebaseUrl || '';
-                            return;
-                        }
-                    }
-                } catch (e) {}
-
-                // 3. Prioritas ketiga: DEFAULT_CLOUD_CONFIG yang ditanam di dalam kode HTML
-                if (DEFAULT_CLOUD_CONFIG && DEFAULT_CLOUD_CONFIG.provider !== 'none') {
-                    state.cloud.provider = DEFAULT_CLOUD_CONFIG.provider;
-                    state.cloud.firebaseUrl = DEFAULT_CLOUD_CONFIG.firebaseUrl || '';
-                    state.cloud.binId = DEFAULT_CLOUD_CONFIG.binId || '';
-                    state.cloud.apiKey = DEFAULT_CLOUD_CONFIG.apiKey || '';
-                }
-            }
-
-            function saveCloudConfigLocal() {
-                try {
-                    localStorage.setItem(STORAGE_KEY_CLOUD, JSON.stringify({
-                        provider: state.cloud.provider,
-                        binId: state.cloud.binId,
-                        apiKey: state.cloud.apiKey,
-                        firebaseUrl: state.cloud.firebaseUrl
-                    }));
-                } catch (e) {}
-            }
-
-            function isCloudConfigured() {
-                if (state.cloud.provider === 'jsonbin') {
-                    return Boolean(state.cloud.binId && state.cloud.apiKey);
-                }
-                if (state.cloud.provider === 'firebase') {
-                    return Boolean(state.cloud.firebaseUrl);
-                }
-                return false;
-            }
-
-            function getNormalizedFirebaseUrl() {
-                var url = (state.cloud.firebaseUrl || '').trim().replace(/\/+$/, '');
-                if (!url) return '';
-                return url + '/portalKelasData.json';
-            }
-
-            function loadData() {
+            function loadLocalCache() {
                 var defaults = createDefaultDataset();
                 try {
-                    var raw = localStorage.getItem(STORAGE_KEY_DATA);
+                    var raw = localStorage.getItem(STORAGE_KEY_CACHE);
                     if (raw) {
                         var parsed = JSON.parse(raw);
                         state.settings = Object.assign({}, defaults.settings, parsed.settings || {});
@@ -1002,9 +807,9 @@
                         state.pikets = (parsed.pikets && typeof parsed.pikets === 'object') ? parsed.pikets : defaults.pikets;
                         state.tasks = Array.isArray(parsed.tasks) ? parsed.tasks : defaults.tasks;
                         state.members = Array.isArray(parsed.members) ? parsed.members : defaults.members;
+                        state.lastRemoteTimestamp = parsed.updatedAt || 0;
                     } else {
                         Object.assign(state, defaults);
-                        saveDataLocalOnly();
                     }
 
                     var rawComp = localStorage.getItem(STORAGE_KEY_COMPLETED);
@@ -1016,9 +821,10 @@
                 }
             }
 
-            function saveDataLocalOnly() {
+            function saveLocalCache(updatedAt) {
                 try {
-                    localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify({
+                    localStorage.setItem(STORAGE_KEY_CACHE, JSON.stringify({
+                        updatedAt: updatedAt || Date.now(),
                         settings: state.settings,
                         announcements: state.announcements,
                         schedules: state.schedules,
@@ -1029,90 +835,121 @@
                 } catch (e) {}
             }
 
-            // Single source of truth untuk menyimpan data (lokal + otomatis push ke Cloud jika aktif)
-            function saveData() {
-                saveDataLocalOnly();
-                if (isCloudConfigured()) {
-                    pushToCloud(false);
+            function showRulesWarning(show) {
+                var banner = document.getElementById('firebase-rules-banner');
+                if (!banner) return;
+                if (show) {
+                    banner.classList.remove('hidden');
+                } else {
+                    banner.classList.add('hidden');
+                }
+            }
+
+            function updateCloudStatusUI(status, customText) {
+                state.cloudStatus = status;
+                var pill = document.getElementById('cloud-sync-pill');
+                var dot = document.getElementById('cloud-sync-dot');
+                var label = document.getElementById('cloud-sync-label');
+                if (!pill || !dot || !label) return;
+
+                if (status === 'connected') {
+                    pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200';
+                    dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+                    label.textContent = customText || 'Cloud Aktif (Firebase XI TKJ 2)';
+                } else if (status === 'saving' || status === 'connecting') {
+                    pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-800 border border-sky-200';
+                    dot.className = 'w-2 h-2 rounded-full bg-sky-500 animate-ping';
+                    label.textContent = customText || (status === 'saving' ? 'Menyimpan ke Cloud...' : 'Sinkronisasi...');
+                } else {
+                    pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-200';
+                    dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+                    label.textContent = customText || 'Gangguan Koneksi Cloud';
                 }
             }
 
             // =========================================================================
-            // CLOUD SYNC ENGINE (FIREBASE RTDB & JSONBIN.IO REST API)
+            // FIREBASE REALTIME DATABASE ENGINE (GET & PUT KE SERVER PUSAT)
             // =========================================================================
-            window.syncFromCloud = function (showFeedback) {
-                if (!isCloudConfigured()) {
-                    state.cloud.status = 'local';
-                    renderCloudIndicator();
-                    return;
+            window.syncFromFirebase = function (showFeedback) {
+                if (state.isSaving || state.isSyncing) return;
+                state.isSyncing = true;
+
+                if (showFeedback) {
+                    updateCloudStatusUI('connecting', 'Memuat Data...');
                 }
 
-                state.cloud.status = 'syncing';
-                renderCloudIndicator();
-
-                var fetchPromise;
-                if (state.cloud.provider === 'jsonbin') {
-                    fetchPromise = fetch('https://api.jsonbin.io/v3/b/' + encodeURIComponent(state.cloud.binId) + '/latest', {
-                        method: 'GET',
-                        headers: {
-                            'X-Master-Key': state.cloud.apiKey,
-                            'X-Access-Key': state.cloud.apiKey
-                        }
-                    }).then(function (res) {
-                        if (!res.ok) throw new Error('HTTP ' + res.status);
-                        return res.json();
-                    }).then(function (json) {
-                        return json && json.record ? json.record : null;
-                    });
-                } else if (state.cloud.provider === 'firebase') {
-                    fetchPromise = fetch(getNormalizedFirebaseUrl(), {
-                        method: 'GET'
-                    }).then(function (res) {
-                        if (!res.ok) throw new Error('HTTP ' + res.status);
-                        return res.json();
-                    });
-                }
-
-                fetchPromise.then(function (remoteData) {
-                    if (remoteData && remoteData.settings && Array.isArray(remoteData.announcements)) {
-                        var defaults = createDefaultDataset();
-                        state.settings = Object.assign({}, defaults.settings, remoteData.settings || {});
-                        state.announcements = remoteData.announcements || [];
-                        state.schedules = remoteData.schedules || [];
-                        state.pikets = remoteData.pikets || defaults.pikets;
-                        state.tasks = remoteData.tasks || [];
-                        state.members = remoteData.members || [];
-                        saveDataLocalOnly();
-                        renderAll();
-                        if (showFeedback) {
-                            showToast('Data terbaru berhasil dimuat dari Cloud!', 'success');
-                        }
-                    } else if (showFeedback) {
-                        showToast('Cloud terhubung (belum ada data kelas di server).', 'info');
+                fetch(FIREBASE_ENDPOINT, {
+                    method: 'GET',
+                    cache: 'no-store'
+                })
+                .then(function (res) {
+                    if (res.status === 401 || res.status === 403) {
+                        showRulesWarning(true);
+                        throw new Error('Izin Firebase ditolak (HTTP ' + res.status + '). Atur Rules read & write ke true.');
                     }
-                    state.cloud.status = 'connected';
-                    state.cloud.lastSync = new Date();
-                    renderCloudIndicator();
-                }).catch(function (err) {
-                    state.cloud.status = 'error';
-                    renderCloudIndicator();
+                    if (!res.ok) {
+                        throw new Error('HTTP ' + res.status);
+                    }
+                    showRulesWarning(false);
+                    return res.json();
+                })
+                .then(function (remoteData) {
+                    state.isSyncing = false;
+
+                    // Jika database Firebase masih kosong (null), inisialisasi otomatis dengan data default XI TKJ 2
+                    if (!remoteData || !remoteData.settings) {
+                        var defaults = createDefaultDataset();
+                        state.settings = defaults.settings;
+                        state.announcements = defaults.announcements;
+                        state.schedules = defaults.schedules;
+                        state.pikets = defaults.pikets;
+                        state.tasks = defaults.tasks;
+                        state.members = defaults.members;
+                        saveDataToFirebase(false);
+                        return;
+                    }
+
+                    // Perbarui tampilan jika ada data baru dari perangkat lain atau saat refresh manual
+                    var remoteTs = remoteData.updatedAt || 0;
+                    if (showFeedback || remoteTs !== state.lastRemoteTimestamp) {
+                        var fallback = createDefaultDataset();
+                        state.settings = Object.assign({}, fallback.settings, remoteData.settings || {});
+                        state.announcements = Array.isArray(remoteData.announcements) ? remoteData.announcements : [];
+                        state.schedules = Array.isArray(remoteData.schedules) ? remoteData.schedules : [];
+                        state.pikets = (remoteData.pikets && typeof remoteData.pikets === 'object') ? remoteData.pikets : fallback.pikets;
+                        state.tasks = Array.isArray(remoteData.tasks) ? remoteData.tasks : [];
+                        state.members = Array.isArray(remoteData.members) ? remoteData.members : [];
+                        state.lastRemoteTimestamp = remoteTs;
+
+                        saveLocalCache(remoteTs);
+                        renderAll();
+
+                        if (showFeedback) {
+                            showToast('Data terbaru berhasil dimuat dari Firebase!', 'success');
+                        }
+                    }
+
+                    updateCloudStatusUI('connected', 'Cloud Aktif (Firebase XI TKJ 2)');
+                })
+                .catch(function (err) {
+                    state.isSyncing = false;
+                    updateCloudStatusUI('error', 'Gagal Sinkronisasi Cloud');
                     if (showFeedback) {
-                        showToast('Gagal memuat dari Cloud: ' + err.message, 'error');
+                        showToast(err.message, 'error');
                     }
                 });
             };
 
-            window.pushToCloud = function (showFeedback) {
-                if (!isCloudConfigured()) {
-                    if (showFeedback) showToast('Konfigurasi Cloud belum diatur.', 'error');
-                    return;
-                }
+            function saveDataToFirebase(showSuccessToast) {
+                var nowTs = Date.now();
+                state.lastRemoteTimestamp = nowTs;
+                saveLocalCache(nowTs);
 
-                state.cloud.status = 'syncing';
-                renderCloudIndicator();
+                state.isSaving = true;
+                updateCloudStatusUI('saving', 'Menyimpan ke Firebase...');
 
                 var payload = {
-                    updatedAt: Date.now(),
+                    updatedAt: nowTs,
                     settings: state.settings,
                     announcements: state.announcements,
                     schedules: state.schedules,
@@ -1121,80 +958,41 @@
                     members: state.members
                 };
 
-                var pushPromise;
-                if (state.cloud.provider === 'jsonbin') {
-                    pushPromise = fetch('https://api.jsonbin.io/v3/b/' + encodeURIComponent(state.cloud.binId), {
-                        method: 'PUT',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'X-Master-Key': state.cloud.apiKey,
-                            'X-Access-Key': state.cloud.apiKey
-                        },
-                        body: JSON.stringify(payload)
-                    }).then(function (res) {
-                        if (!res.ok) throw new Error('HTTP ' + res.status);
-                        return res.json();
-                    });
-                } else if (state.cloud.provider === 'firebase') {
-                    pushPromise = fetch(getNormalizedFirebaseUrl(), {
-                        method: 'PUT',
-                        headers: {
-                            'Content-Type': 'application/json'
-                        },
-                        body: JSON.stringify(payload)
-                    }).then(function (res) {
-                        if (!res.ok) throw new Error('HTTP ' + res.status);
-                        return res.json();
-                    });
-                }
-
-                pushPromise.then(function () {
-                    state.cloud.status = 'connected';
-                    state.cloud.lastSync = new Date();
-                    renderCloudIndicator();
-                    if (showFeedback) {
-                        showToast('Semua data berhasil tersimpan ke Cloud Online!', 'success');
+                return fetch(FIREBASE_ENDPOINT, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                })
+                .then(function (res) {
+                    if (res.status === 401 || res.status === 403) {
+                        showRulesWarning(true);
+                        throw new Error('Gagal menyimpan: Firebase Rules masih terkunci (401/403). Ubah Rules read & write menjadi true!');
                     }
-                }).catch(function (err) {
-                    state.cloud.status = 'error';
-                    renderCloudIndicator();
-                    showToast('Gagal menyimpan ke Cloud: ' + err.message, 'error');
+                    if (!res.ok) {
+                        throw new Error('Gagal menyimpan ke Firebase (HTTP ' + res.status + ')');
+                    }
+                    showRulesWarning(false);
+                    return res.json();
+                })
+                .then(function () {
+                    state.isSaving = false;
+                    updateCloudStatusUI('connected', 'Cloud Aktif (Firebase XI TKJ 2)');
+                    if (showSuccessToast) {
+                        showToast('Tersimpan ke server Firebase & sinkron ke semua HP!', 'success');
+                    }
+                })
+                .catch(function (err) {
+                    state.isSaving = false;
+                    updateCloudStatusUI('error', 'Gagal Simpan ke Cloud');
+                    showToast(err.message, 'error');
                 });
-            };
-
-            function renderCloudIndicator() {
-                var pill = document.getElementById('cloud-sync-pill');
-                var dot = document.getElementById('cloud-sync-dot');
-                var label = document.getElementById('cloud-sync-label');
-                var syncBtn = document.getElementById('btn-sync-now');
-
-                if (!isCloudConfigured()) {
-                    pill.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200';
-                    dot.className = 'w-1.5 h-1.5 rounded-full bg-slate-400';
-                    label.textContent = 'Offline Lokal';
-                    syncBtn.classList.add('hidden');
-                    syncBtn.classList.remove('inline-flex');
-                    return;
-                }
-
-                syncBtn.classList.remove('hidden');
-                syncBtn.classList.add('inline-flex');
-
-                if (state.cloud.status === 'syncing') {
-                    pill.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800 border border-sky-200';
-                    dot.className = 'w-1.5 h-1.5 rounded-full bg-sky-500 animate-ping';
-                    label.textContent = 'Menyimpan...';
-                } else if (state.cloud.status === 'error') {
-                    pill.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-200';
-                    dot.className = 'w-1.5 h-1.5 rounded-full bg-rose-500';
-                    label.textContent = 'Cloud Gagal';
-                } else {
-                    pill.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200';
-                    dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
-                    label.textContent = 'Tersinkron Online';
-                }
             }
 
+            // =========================================================================
+            // HELPERS & PERMISSIONS
+            // =========================================================================
             function escapeHtml(str) {
                 if (str === null || str === undefined) return '';
                 return String(str)
@@ -1218,7 +1016,6 @@
             // =========================================================================
             function renderAll() {
                 renderHeaderAndSettings();
-                renderCloudIndicator();
                 renderRoleStatusBar();
                 renderAnnouncements();
                 renderTasks();
@@ -1242,7 +1039,7 @@
                 document.title = 'Portal Kelas Digital - ' + s.className;
                 document.getElementById('nav-class-name').textContent = s.className;
                 document.getElementById('nav-academic-year').textContent = 'TA ' + s.academicYear;
-                document.getElementById('hero-school-name').textContent = s.schoolName + ' • Tahun Ajaran ' + s.academicYear;
+                document.getElementById('hero-school-name').textContent = s.schoolName;
                 document.getElementById('hero-class-title').textContent = 'Kelas ' + s.className;
                 document.getElementById('hero-class-desc').textContent = s.description;
                 document.getElementById('hero-homeroom').textContent = s.homeroom;
@@ -1268,7 +1065,7 @@
                     badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-200/80 text-amber-950 border border-amber-300';
                     dot.className = 'w-2 h-2 rounded-full bg-amber-600 animate-pulse';
                     text.textContent = 'Peran Aktif: ADMIN UTAMA (Kontrol Penuh)';
-                    desc.innerHTML = 'Hak akses: <strong>Tambah, Edit &amp; Hapus Semua Data</strong>, <strong>Kelola Siswa</strong>, <strong>PIN</strong> &amp; <strong>Sinkronisasi Cloud</strong>.';
+                    desc.innerHTML = 'Hak akses: <strong>Tambah, Edit &amp; Hapus Semua Data</strong>, <strong>Kelola Siswa</strong> &amp; <strong>Identitas/PIN</strong>.';
 
                     btnEditor.classList.add('hidden');
                     btnAdmin.classList.add('hidden');
@@ -1282,7 +1079,7 @@
                     badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-teal-200/80 text-teal-950 border border-teal-300';
                     dot.className = 'w-2 h-2 rounded-full bg-teal-600 animate-pulse';
                     text.textContent = 'Peran Aktif: PENGEDIT (EDITOR)';
-                    desc.innerHTML = 'Hak akses: <strong>Tambah &amp; Edit Pengumuman, Jadwal, Piket, Tugas</strong> (Hapus permanen &amp; pengaturan dikunci untuk Admin).';
+                    desc.innerHTML = 'Hak akses: <strong>Tambah &amp; Edit Pengumuman, Jadwal, Piket, Tugas</strong> (Hapus permanen &amp; daftar siswa dikunci untuk Admin).';
 
                     btnEditor.classList.add('hidden');
                     btnAdmin.classList.add('hidden');
@@ -1747,7 +1544,7 @@
                     tabAdmin.className = 'py-2 rounded-lg text-xs font-bold bg-slate-900 text-white shadow-xs transition';
                     tabEditor.className = 'py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
                     title.textContent = 'Login Admin Utama';
-                    sub.textContent = 'Kontrol penuh seluruh data kelas, siswa, Cloud & PIN';
+                    sub.textContent = 'Kontrol penuh seluruh data kelas, siswa & PIN';
                     btn.className = 'px-5 py-2.5 rounded-xl text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-white shadow-sm';
                 }
             };
@@ -1790,7 +1587,7 @@
                 var idx = state.completedTaskIds.indexOf(taskId);
                 if (idx === -1) {
                     state.completedTaskIds.push(taskId);
-                    showToast('Tugas ditandai selesai di perangkatmu!', 'success');
+                    showToast('Tugas ditandai selesai di HP kamu!', 'success');
                 } else {
                     state.completedTaskIds.splice(idx, 1);
                 }
@@ -1801,7 +1598,7 @@
             };
 
             // =========================================================================
-            // CRUD OPERATIONS (PENGEDIT & ADMIN)
+            // CRUD OPERATIONS (LANGSUNG PUT KE FIREBASE REALTIME DATABASE)
             // =========================================================================
 
             // 1. Pengumuman
@@ -1822,7 +1619,7 @@
                     document.getElementById('ann-id').value = '';
                     document.getElementById('ann-title').value = '';
                     document.getElementById('ann-category').value = 'Penting';
-                    document.getElementById('ann-author').value = state.role === 'editor' ? 'Pengedit Kelas' : 'Admin Kelas';
+                    document.getElementById('ann-author').value = state.role === 'editor' ? 'Pengedit XI TKJ 2' : 'Admin XI TKJ 2';
                     document.getElementById('ann-content').value = '';
                 }
                 openModal('modal-announcement');
@@ -1848,19 +1645,18 @@
                 } else {
                     state.announcements.unshift(payload);
                 }
-                saveData();
+
                 closeModal('modal-announcement');
                 renderAll();
-                showToast('Pengumuman berhasil disimpan!', 'success');
+                saveDataToFirebase(true);
             };
 
             window.deleteAnnouncement = function (id) {
                 if (!isAdmin()) return;
-                openConfirm('Hapus Pengumuman?', 'Pengumuman ini akan dihapus permanen.', function () {
+                openConfirm('Hapus Pengumuman?', 'Pengumuman ini akan dihapus permanen dari server.', function () {
                     state.announcements = state.announcements.filter(function (a) { return a.id !== id; });
-                    saveData();
                     renderAll();
-                    showToast('Pengumuman dihapus.', 'info');
+                    saveDataToFirebase(true);
                 });
             };
 
@@ -1906,19 +1702,18 @@
                 } else {
                     state.schedules.push(payload);
                 }
-                saveData();
+
                 closeModal('modal-schedule');
                 renderAll();
-                showToast('Jadwal pelajaran disimpan!', 'success');
+                saveDataToFirebase(true);
             };
 
             window.deleteSchedule = function (id) {
                 if (!isAdmin()) return;
-                openConfirm('Hapus Mata Pelajaran?', 'Hapus jadwal ini dari daftar?', function () {
+                openConfirm('Hapus Mata Pelajaran?', 'Hapus jadwal ini dari server?', function () {
                     state.schedules = state.schedules.filter(function (s) { return s.id !== id; });
-                    saveData();
                     renderAll();
-                    showToast('Jadwal pelajaran dihapus.', 'info');
+                    saveDataToFirebase(true);
                 });
             };
 
@@ -1937,10 +1732,10 @@
                 var day = document.getElementById('piket-day-input').value;
                 var raw = document.getElementById('piket-students-input').value;
                 state.pikets[day] = raw.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
-                saveData();
+
                 closeModal('modal-piket');
                 renderAll();
-                showToast('Jadwal piket hari ' + day + ' diperbarui!', 'success');
+                saveDataToFirebase(true);
             };
 
             // 4. Tugas
@@ -1985,19 +1780,18 @@
                 } else {
                     state.tasks.push(payload);
                 }
-                saveData();
+
                 closeModal('modal-task');
                 renderAll();
-                showToast('Tugas / PR berhasil disimpan!', 'success');
+                saveDataToFirebase(true);
             };
 
             window.deleteTask = function (id) {
                 if (!isAdmin()) return;
-                openConfirm('Hapus Tugas / PR?', 'Hapus tugas ini dari daftar kelas?', function () {
+                openConfirm('Hapus Tugas / PR?', 'Hapus tugas ini dari server?', function () {
                     state.tasks = state.tasks.filter(function (t) { return t.id !== id; });
-                    saveData();
                     renderAll();
-                    showToast('Tugas dihapus.', 'info');
+                    saveDataToFirebase(true);
                 });
             };
 
@@ -2040,19 +1834,18 @@
                 } else {
                     state.members.push(payload);
                 }
-                saveData();
+
                 closeModal('modal-member');
                 renderAll();
-                showToast('Data siswa disimpan!', 'success');
+                saveDataToFirebase(true);
             };
 
             window.deleteMember = function (id) {
                 if (!isAdmin()) return;
-                openConfirm('Hapus Data Siswa?', 'Hapus siswa ini dari daftar kelas?', function () {
+                openConfirm('Hapus Data Siswa?', 'Hapus siswa ini dari server?', function () {
                     state.members = state.members.filter(function (m) { return m.id !== id; });
-                    saveData();
                     renderAll();
-                    showToast('Data siswa dihapus.', 'info');
+                    saveDataToFirebase(true);
                 });
             };
 
@@ -2084,10 +1877,10 @@
                     editorPin: document.getElementById('set-editor-pin').value.trim() || 'edit123',
                     adminPin: document.getElementById('set-admin-pin').value.trim() || 'admin123'
                 };
-                saveData();
+
                 closeModal('modal-settings');
                 renderAll();
-                showToast('Identitas kelas & PIN berhasil diperbarui!', 'success');
+                saveDataToFirebase(true);
             };
 
             // 7. Backup & Restore JSON
@@ -2110,7 +1903,7 @@
                 var url = URL.createObjectURL(blob);
                 var a = document.createElement('a');
                 a.href = url;
-                a.download = 'backup-kelas-' + (state.settings.className || 'portal').toLowerCase().replace(/\s+/g, '-') + '.json';
+                a.download = 'backup-kelas-xi-tkj-2.json';
                 document.body.appendChild(a);
                 a.click();
                 document.body.removeChild(a);
@@ -2134,10 +1927,9 @@
                         state.pikets = parsed.pikets || {};
                         state.tasks = parsed.tasks || [];
                         state.members = parsed.members || [];
-                        saveData();
-                        renderAll();
                         closeModal('modal-backup');
-                        showToast('Data berhasil dipulihkan dari JSON!', 'success');
+                        renderAll();
+                        saveDataToFirebase(true);
                     } catch (err) {
                         showToast('Gagal memulihkan file: ' + err.message, 'error');
                     }
@@ -2148,7 +1940,7 @@
 
             window.confirmResetDemoData = function () {
                 if (!isAdmin()) return;
-                openConfirm('Reset ke Data Contoh?', 'Semua data akan dikembalikan ke data contoh awal.', function () {
+                openConfirm('Reset ke Data Awal XI TKJ 2?', 'Semua data di server Firebase akan dikembalikan ke data awal.', function () {
                     var defaults = createDefaultDataset();
                     state.settings = defaults.settings;
                     state.announcements = defaults.announcements;
@@ -2156,105 +1948,9 @@
                     state.pikets = defaults.pikets;
                     state.tasks = defaults.tasks;
                     state.members = defaults.members;
-                    saveData();
                     renderAll();
-                    showToast('Data contoh berhasil dipulihkan!', 'success');
+                    saveDataToFirebase(true);
                 });
-            };
-
-            // 8. Pengaturan Sinkronisasi Cloud Online & Salin Link Otomatis
-            window.openCloudModal = function () {
-                if (!isAdmin()) return;
-                document.getElementById('firebase-db-url').value = state.cloud.firebaseUrl || '';
-                document.getElementById('jsonbin-bin-id').value = state.cloud.binId || '';
-                document.getElementById('jsonbin-api-key').value = state.cloud.apiKey || '';
-                setCloudProviderForm(state.cloud.provider || 'none');
-                updateCloudShareUrlBox();
-                openModal('modal-cloud');
-            };
-
-            window.setCloudProviderForm = function (provider) {
-                document.getElementById('cloud-provider-input').value = provider;
-                var tabs = ['none', 'firebase', 'jsonbin'];
-                for (var i = 0; i < tabs.length; i++) {
-                    var p = tabs[i];
-                    var btn = document.getElementById('cloud-tab-' + p);
-                    var panel = document.getElementById('cloud-panel-' + p);
-                    if (p === provider) {
-                        btn.className = 'py-2 rounded-lg text-xs font-bold bg-sky-600 text-white shadow-xs transition';
-                        panel.classList.remove('hidden');
-                    } else {
-                        btn.className = 'py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
-                        panel.classList.add('hidden');
-                    }
-                }
-            };
-
-            function updateCloudShareUrlBox() {
-                var shareBox = document.getElementById('share-link-box');
-                var pushBtn = document.getElementById('btn-push-now');
-                var output = document.getElementById('cloud-share-url-output');
-
-                if (!isCloudConfigured()) {
-                    shareBox.classList.add('hidden');
-                    pushBtn.classList.add('hidden');
-                    return;
-                }
-
-                shareBox.classList.remove('hidden');
-                pushBtn.classList.remove('hidden');
-
-                var payload = {
-                    provider: state.cloud.provider,
-                    firebaseUrl: state.cloud.firebaseUrl,
-                    binId: state.cloud.binId,
-                    apiKey: state.cloud.apiKey
-                };
-                var encoded = encodeCloudPayload(payload);
-                var baseUrl = window.location.origin + window.location.pathname;
-                output.value = baseUrl + '?cloud=' + encoded;
-            }
-
-            window.saveCloudConfig = function (e) {
-                e.preventDefault();
-                if (!isAdmin()) return;
-                var provider = document.getElementById('cloud-provider-input').value;
-                state.cloud.provider = provider;
-                state.cloud.firebaseUrl = document.getElementById('firebase-db-url').value.trim();
-                state.cloud.binId = document.getElementById('jsonbin-bin-id').value.trim();
-                state.cloud.apiKey = document.getElementById('jsonbin-api-key').value.trim();
-
-                if (provider === 'firebase' && !state.cloud.firebaseUrl) {
-                    showToast('Isi URL Firebase Realtime Database terlebih dahulu.', 'error');
-                    return;
-                }
-                if (provider === 'jsonbin' && (!state.cloud.binId || !state.cloud.apiKey)) {
-                    showToast('Isi Bin ID dan Master Key JSONBin terlebih dahulu.', 'error');
-                    return;
-                }
-
-                saveCloudConfigLocal();
-                updateCloudShareUrlBox();
-                renderCloudIndicator();
-
-                if (isCloudConfigured()) {
-                    pushToCloud(true);
-                } else {
-                    showToast('Beralih ke Mode Offline Lokal.', 'info');
-                }
-            };
-
-            window.copyCloudShareUrl = function () {
-                var input = document.getElementById('cloud-share-url-output');
-                if (!input || !input.value) return;
-                input.select();
-                input.setSelectionRange(0, 99999);
-                try {
-                    document.execCommand('copy');
-                    showToast('Link Cloud otomatis berhasil disalin! Bagikan ke grup kelas.', 'success');
-                } catch (e) {
-                    showToast('Gagal menyalin otomatis, silakan salin manual dari kotak.', 'error');
-                }
             };
 
             window.renderMembers = renderMembers;
@@ -2312,17 +2008,16 @@
                     setTimeout(function () {
                         if (toast.parentNode) toast.parentNode.removeChild(toast);
                     }, 250);
-                }, 3000);
+                }, 3200);
             }
 
-            // Inisialisasi Aplikasi
+            // =========================================================================
+            // INITIALIZATION & SMART 4-SECOND REAL-TIME POLLING
+            // =========================================================================
             function initApp() {
-                loadCloudConfig();
-                loadData();
+                loadLocalCache();
                 renderAll();
-                if (isCloudConfigured()) {
-                    syncFromCloud(false);
-                }
+                syncFromFirebase(false);
             }
 
             if (document.readyState === 'loading') {
@@ -2331,12 +2026,12 @@
                 initApp();
             }
 
-            // Auto-sync setiap 30 detik jika tab sedang dibuka
+            // Sinkronisasi otomatis setiap 4 detik saat tab sedang dibuka agar perubahan di HP A langsung muncul di HP B
             setInterval(function () {
-                if (isCloudConfigured() && !document.hidden) {
-                    syncFromCloud(false);
+                if (!document.hidden && !state.isSaving && !state.isSyncing) {
+                    syncFromFirebase(false);
                 }
-            }, 30000);
+            }, 4000);
         })();
     </script>
 </body>
