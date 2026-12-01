@@ -267,6 +267,10 @@
             <div class="w-full max-w-4xl mb-7">
                 <p class="text-xs uppercase tracking-widest font-semibold text-emerald-300/90 mb-3">Pilih Menu Kelas</p>
                 <div id="hero-quick-menus" class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+                    <button type="button" data-quick-tab="attendance" onclick="selectMenuFromHero('attendance')" class="quick-menu-btn px-4 py-2.5 rounded-2xl bg-[#102119]/90 hover:bg-emerald-800/80 text-emerald-50 border border-emerald-600/40 text-xs sm:text-sm font-semibold transition flex items-center gap-2 cursor-pointer">
+                        <span>📋</span>
+                        <span>Absensi</span>
+                    </button>
                     <button type="button" data-quick-tab="piket" onclick="selectMenuFromHero('piket')" class="quick-menu-btn px-4 py-2.5 rounded-2xl bg-[#102119]/90 hover:bg-emerald-800/80 text-emerald-50 border border-emerald-600/40 text-xs sm:text-sm font-semibold transition flex items-center gap-2 cursor-pointer">
                         <span>🧹</span>
                         <span>Piket</span>
@@ -316,6 +320,7 @@
         <!-- Navigasi Tab Sekunder -->
         <div class="bg-white border border-slate-200 rounded-2xl p-2 flex flex-wrap items-center justify-center gap-1.5 shadow-xs">
             <button type="button" data-tab="all" onclick="switchTab('all')" class="tab-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:bg-stone-100 transition">✨ Semua Info</button>
+            <button type="button" data-tab="attendance" onclick="switchTab('attendance')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:bg-stone-100 transition">📋 Absensi</button>
             <button type="button" data-tab="announcements" onclick="switchTab('announcements')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:bg-stone-100 transition">📢 Pengumuman</button>
             <button type="button" data-tab="tasks" onclick="switchTab('tasks')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:bg-stone-100 transition">📚 Tugas & PR</button>
             <button type="button" data-tab="schedule" onclick="switchTab('schedule')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:bg-stone-100 transition">📅 Jadwal Pelajaran</button>
@@ -326,6 +331,46 @@
 
         <!-- Ringkasan Statistik Cepat -->
         <div id="stats-row" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
+
+        <!-- Bagian 0: Absensi Harian Kelas -->
+        <section id="section-attendance" class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900">📋 Absensi Harian Kelas</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">Rekap kehadiran siswa XI TKJ 2 per tanggal (sinkron langsung ke Firebase)</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <input id="attendance-date" type="date" onchange="onAttendanceDateChange()" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-700">
+                    <button id="btn-mark-all-present" type="button" onclick="markAllPresent()" class="hidden px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-800 text-xs sm:text-sm font-semibold transition">
+                        ✓ Hadir Semua
+                    </button>
+                    <button id="btn-save-attendance" type="button" onclick="saveAttendanceToCloud()" class="hidden px-3.5 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs sm:text-sm font-semibold transition">
+                        Simpan Absensi
+                    </button>
+                </div>
+            </div>
+
+            <!-- Ringkasan Kehadiran Hari Terpilih -->
+            <div id="attendance-summary" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+
+            <!-- Daftar Absensi Siswa -->
+            <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead>
+                            <tr class="bg-stone-50 border-b border-slate-200 text-slate-600">
+                                <th class="py-3 px-4 font-semibold w-14">No</th>
+                                <th class="py-3 px-4 font-semibold">Nama Lengkap</th>
+                                <th class="py-3 px-4 font-semibold">Jabatan</th>
+                                <th class="py-3 px-4 font-semibold">Status Kehadiran</th>
+                                <th class="py-3 px-4 font-semibold">Keterangan</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendance-tbody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
 
         <!-- Bagian 1: Pengumuman Kelas -->
         <section id="section-announcements" class="space-y-3">
@@ -402,7 +447,7 @@
                     <p class="text-xs sm:text-sm text-slate-500">Pengurus inti kelas dan anggota XI TKJ 2</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
-                    <input id="student-search" type="text" oninput="renderStudents()" placeholder="Cari nama, NIS, atau jabatan..." class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700">
+                    <input id="student-search" type="text" oninput="renderStudents()" placeholder="Cari nama atau jabatan..." class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700">
                     <button id="btn-add-student" type="button" onclick="openStudentModal()" class="hidden px-3.5 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs sm:text-sm font-semibold transition">
                         + Tambah Siswa
                     </button>
@@ -420,7 +465,6 @@
                             <tr class="bg-stone-50 border-b border-slate-200 text-slate-600">
                                 <th class="py-3 px-4 font-semibold w-14">No</th>
                                 <th class="py-3 px-4 font-semibold">Nama Lengkap</th>
-                                <th class="py-3 px-4 font-semibold">NIS</th>
                                 <th class="py-3 px-4 font-semibold">Jabatan</th>
                                 <th class="py-3 px-4 font-semibold">Kontak / IG</th>
                                 <th id="student-admin-col" class="hidden py-3 px-4 font-semibold text-right">Aksi</th>
@@ -671,15 +715,9 @@
             </div>
             <form onsubmit="saveStudent(event)" class="space-y-3">
                 <input type="hidden" id="stu-id">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap</label>
-                        <input id="stu-name" type="text" required placeholder="Nama siswa" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">NIS</label>
-                        <input id="stu-nis" type="text" required placeholder="Nomor Induk Siswa" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
-                    </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap</label>
+                    <input id="stu-name" type="text" required placeholder="Nama siswa" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
@@ -934,15 +972,16 @@
                         imageUrl: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1000&q=80'
                     }
                 ],
+                attendance: {},
                 students: [
-                    { id: 'stu-1', name: 'Ahmad Fauzi', nis: '2410201', role: 'Ketua Kelas', contact: '@ahmadfauzi_tkj' },
-                    { id: 'stu-2', name: 'Bela Saputri', nis: '2410202', role: 'Wakil Ketua', contact: '@belasaputri' },
-                    { id: 'stu-3', name: 'Candra Wijaya', nis: '2410203', role: 'Sekretaris', contact: '@candrawjy' },
-                    { id: 'stu-4', name: 'Dina Marlina', nis: '2410204', role: 'Bendahara', contact: '@dinamarlina_' },
-                    { id: 'stu-5', name: 'Eko Prasetyo', nis: '2410205', role: 'Seksi Peralatan Lab', contact: '@ekopras' },
-                    { id: 'stu-6', name: 'Fitri Handayani', nis: '2410206', role: 'Seksi Kebersihan', contact: '@fitrihnd' },
-                    { id: 'stu-7', name: 'Gilang Ramadhan', nis: '2410207', role: 'Anggota', contact: '@gilangrmdhn' },
-                    { id: 'stu-8', name: 'Hana Pertiwi', nis: '2410208', role: 'Anggota', contact: '@hanaprtw' }
+                    { id: 'stu-1', name: 'Ahmad Fauzi', role: 'Ketua Kelas', contact: '@ahmadfauzi_tkj' },
+                    { id: 'stu-2', name: 'Bela Saputri', role: 'Wakil Ketua', contact: '@belasaputri' },
+                    { id: 'stu-3', name: 'Candra Wijaya', role: 'Sekretaris', contact: '@candrawjy' },
+                    { id: 'stu-4', name: 'Dina Marlina', role: 'Bendahara', contact: '@dinamarlina_' },
+                    { id: 'stu-5', name: 'Eko Prasetyo', role: 'Seksi Peralatan Lab', contact: '@ekopras' },
+                    { id: 'stu-6', name: 'Fitri Handayani', role: 'Seksi Kebersihan', contact: '@fitrihnd' },
+                    { id: 'stu-7', name: 'Gilang Ramadhan', role: 'Anggota', contact: '@gilangrmdhn' },
+                    { id: 'stu-8', name: 'Hana Pertiwi', role: 'Anggota', contact: '@hanaprtw' }
                 ]
             };
         }
@@ -952,6 +991,8 @@
         let currentRole = sessionStorage.getItem(ROLE_SESSION_KEY) || 'public'; // 'public' | 'editor' | 'admin'
         let activeTab = 'all';
         let activeMemoryAlbum = 'Semua';
+        let selectedAttendanceDate = new Date().toISOString().slice(0, 10);
+        let draftAttendance = {};
         let completedTasks = loadCompletedTasks();
         let isSavingToCloud = false;
 
@@ -977,6 +1018,7 @@
                 schedule: incoming.schedule && typeof incoming.schedule === 'object' ? incoming.schedule : def.schedule,
                 piket: incoming.piket && typeof incoming.piket === 'object' ? incoming.piket : def.piket,
                 memories: Array.isArray(incoming.memories) ? incoming.memories : def.memories,
+                attendance: incoming.attendance && typeof incoming.attendance === 'object' ? incoming.attendance : {},
                 students: Array.isArray(incoming.students) ? incoming.students : def.students
             };
         }
@@ -1102,6 +1144,7 @@
                     classData = merged;
                     localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(classData));
                     if (hasNewerData && !isAnyModalOpen()) {
+                        draftAttendance = getAttendanceForDate(selectedAttendanceDate);
                         renderAll();
                     }
                 }
@@ -1173,6 +1216,7 @@
             });
 
             const sections = {
+                attendance: document.getElementById('section-attendance'),
                 announcements: document.getElementById('section-announcements'),
                 tasks: document.getElementById('section-tasks'),
                 schedule: document.getElementById('section-schedule'),
@@ -1274,6 +1318,8 @@
             }
 
             // Tampilkan/sembunyikan tombol tambah/edit sesuai peran
+            document.getElementById('btn-mark-all-present').classList.toggle('hidden', !canEdit());
+            document.getElementById('btn-save-attendance').classList.toggle('hidden', !canEdit());
             document.getElementById('btn-add-announcement').classList.toggle('hidden', !canEdit());
             document.getElementById('btn-add-task').classList.toggle('hidden', !canEdit());
             document.getElementById('btn-add-memory').classList.toggle('hidden', !canEdit());
@@ -1761,6 +1807,163 @@
             });
         }
 
+        // ==================== RENDER & KELOLA ABSENSI HARIAN ====================
+        function getAttendanceForDate(dateStr) {
+            const saved = (classData.attendance && classData.attendance[dateStr]) ? classData.attendance[dateStr] : {};
+            const result = {};
+            classData.students.forEach(stu => {
+                const entry = saved[stu.id] || {};
+                result[stu.id] = {
+                    status: entry.status || 'Hadir',
+                    note: entry.note || ''
+                };
+            });
+            return result;
+        }
+
+        function onAttendanceDateChange() {
+            const input = document.getElementById('attendance-date');
+            if (input && input.value) {
+                selectedAttendanceDate = input.value;
+            }
+            draftAttendance = getAttendanceForDate(selectedAttendanceDate);
+            renderAttendance();
+        }
+
+        function setStudentAttendanceStatus(studentId, status) {
+            if (!canEdit()) return;
+            if (!draftAttendance[studentId]) {
+                draftAttendance[studentId] = { status: 'Hadir', note: '' };
+            }
+            draftAttendance[studentId].status = status;
+            renderAttendance();
+        }
+
+        function setStudentAttendanceNote(studentId, note) {
+            if (!canEdit()) return;
+            if (!draftAttendance[studentId]) {
+                draftAttendance[studentId] = { status: 'Hadir', note: '' };
+            }
+            draftAttendance[studentId].note = note;
+        }
+
+        function markAllPresent() {
+            if (!canEdit()) return;
+            classData.students.forEach(stu => {
+                draftAttendance[stu.id] = {
+                    status: 'Hadir',
+                    note: draftAttendance[stu.id] ? draftAttendance[stu.id].note : ''
+                };
+            });
+            renderAttendance();
+            showToast('Semua siswa ditandai Hadir. Klik Simpan Absensi untuk mengunggah.');
+        }
+
+        async function saveAttendanceToCloud() {
+            if (!canEdit()) return;
+            if (!classData.attendance || typeof classData.attendance !== 'object') {
+                classData.attendance = {};
+            }
+            classData.attendance[selectedAttendanceDate] = JSON.parse(JSON.stringify(draftAttendance));
+            renderAttendance();
+            await saveToCloud(true);
+        }
+
+        function renderAttendance() {
+            const dateInput = document.getElementById('attendance-date');
+            if (dateInput && dateInput.value !== selectedAttendanceDate) {
+                dateInput.value = selectedAttendanceDate;
+            }
+
+            if (!Object.keys(draftAttendance).length && classData.students.length) {
+                draftAttendance = getAttendanceForDate(selectedAttendanceDate);
+            } else {
+                classData.students.forEach(stu => {
+                    if (!draftAttendance[stu.id]) {
+                        const saved = (classData.attendance && classData.attendance[selectedAttendanceDate] && classData.attendance[selectedAttendanceDate][stu.id]) || {};
+                        draftAttendance[stu.id] = { status: saved.status || 'Hadir', note: saved.note || '' };
+                    }
+                });
+            }
+
+            const counts = { Hadir: 0, Sakit: 0, Izin: 0, Alfa: 0 };
+            classData.students.forEach(stu => {
+                const st = (draftAttendance[stu.id] && draftAttendance[stu.id].status) || 'Hadir';
+                if (counts[st] !== undefined) counts[st]++;
+                else counts.Hadir++;
+            });
+
+            const summaryItems = [
+                { label: 'Hadir', count: counts.Hadir, badge: 'bg-emerald-100 text-emerald-900', icon: '✅' },
+                { label: 'Sakit', count: counts.Sakit, badge: 'bg-amber-100 text-amber-900', icon: '🤒' },
+                { label: 'Izin', count: counts.Izin, badge: 'bg-sky-100 text-sky-900', icon: '📝' },
+                { label: 'Alfa', count: counts.Alfa, badge: 'bg-rose-100 text-rose-900', icon: '❌' }
+            ];
+
+            document.getElementById('attendance-summary').innerHTML = summaryItems.map(item => `
+                <div class="bg-white border border-slate-200 rounded-2xl p-3.5 flex items-center justify-between shadow-xs">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-base">${item.icon}</span>
+                        <span class="text-xs sm:text-sm font-semibold text-slate-700">${item.label}</span>
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${item.badge}">${item.count}</span>
+                </div>
+            `).join('');
+
+            const statuses = [
+                { key: 'Hadir', activeClass: 'bg-emerald-700 text-white border-emerald-700' },
+                { key: 'Sakit', activeClass: 'bg-amber-600 text-white border-amber-600' },
+                { key: 'Izin', activeClass: 'bg-sky-600 text-white border-sky-600' },
+                { key: 'Alfa', activeClass: 'bg-rose-600 text-white border-rose-600' }
+            ];
+
+            const statusBadgeMap = {
+                Hadir: 'bg-emerald-100 text-emerald-900',
+                Sakit: 'bg-amber-100 text-amber-900',
+                Izin: 'bg-sky-100 text-sky-900',
+                Alfa: 'bg-rose-100 text-rose-900'
+            };
+
+            const tbody = document.getElementById('attendance-tbody');
+            if (!classData.students.length) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-6 px-4 text-center text-slate-500">Belum ada data siswa.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = classData.students.map((stu, idx) => {
+                const record = draftAttendance[stu.id] || { status: 'Hadir', note: '' };
+                return `
+                    <tr class="hover:bg-stone-50/70">
+                        <td class="py-3 px-4 text-slate-500">${idx + 1}</td>
+                        <td class="py-3 px-4 font-semibold text-slate-900">${escapeHtml(stu.name)}</td>
+                        <td class="py-3 px-4">
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${stu.role === 'Anggota' ? 'bg-stone-100 text-slate-700' : 'bg-amber-100 text-amber-900'}">${escapeHtml(stu.role)}</span>
+                        </td>
+                        <td class="py-3 px-4">
+                            ${canEdit() ? `
+                                <div class="flex flex-wrap gap-1.5">
+                                    ${statuses.map(st => `
+                                        <button type="button" onclick="setStudentAttendanceStatus('${stu.id}', '${st.key}')" class="px-2.5 py-1 rounded-lg border text-[11px] font-bold transition ${record.status === st.key ? st.activeClass : 'bg-white border-slate-200 text-slate-600 hover:bg-stone-100'}">
+                                            ${st.key}
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            ` : `
+                                <span class="px-2.5 py-1 rounded-full text-xs font-bold ${statusBadgeMap[record.status] || statusBadgeMap.Hadir}">${escapeHtml(record.status)}</span>
+                            `}
+                        </td>
+                        <td class="py-3 px-4">
+                            ${canEdit() ? `
+                                <input type="text" value="${escapeHtml(record.note)}" oninput="setStudentAttendanceNote('${stu.id}', this.value)" placeholder="Catatan (opsional)..." class="w-full min-w-[140px] px-2.5 py-1 rounded-lg border border-slate-200 text-xs">
+                            ` : `
+                                <span class="text-slate-600">${escapeHtml(record.note || '-')}</span>
+                            `}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
         // ==================== RENDER STRUKTUR & DAFTAR SISWA ====================
         function renderStudents() {
             const officerRoles = ['Ketua Kelas', 'Wakil Ketua', 'Sekretaris', 'Bendahara'];
@@ -1770,14 +1973,13 @@
                 <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs">
                     <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-900 mb-1.5">${escapeHtml(off.role)}</span>
                     <h3 class="text-base font-bold text-slate-900">${escapeHtml(off.name)}</h3>
-                    <p class="text-xs text-slate-500 mt-0.5">NIS: ${escapeHtml(off.nis)} • ${escapeHtml(off.contact || '-')}</p>
+                    <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(off.contact || '-')}</p>
                 </div>
             `).join('');
 
             const query = (document.getElementById('student-search').value || '').toLowerCase().trim();
             const filtered = classData.students.filter(s =>
                 s.name.toLowerCase().includes(query) ||
-                s.nis.toLowerCase().includes(query) ||
                 s.role.toLowerCase().includes(query)
             );
 
@@ -1785,7 +1987,6 @@
                 <tr class="hover:bg-stone-50/70">
                     <td class="py-3 px-4 text-slate-500">${idx + 1}</td>
                     <td class="py-3 px-4 font-semibold text-slate-900">${escapeHtml(stu.name)}</td>
-                    <td class="py-3 px-4 text-slate-600">${escapeHtml(stu.nis)}</td>
                     <td class="py-3 px-4">
                         <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${stu.role === 'Anggota' ? 'bg-stone-100 text-slate-700' : 'bg-amber-100 text-amber-900'}">${escapeHtml(stu.role)}</span>
                     </td>
@@ -1805,7 +2006,6 @@
             document.getElementById('modal-student-title').textContent = item ? 'Edit Data Siswa' : 'Tambah Data Siswa';
             document.getElementById('stu-id').value = item ? item.id : '';
             document.getElementById('stu-name').value = item ? item.name : '';
-            document.getElementById('stu-nis').value = item ? item.nis : '';
             document.getElementById('stu-role').value = item ? item.role : 'Anggota';
             document.getElementById('stu-contact').value = item ? item.contact : '';
             openModal('modal-student');
@@ -1817,7 +2017,6 @@
             const payload = {
                 id: id || 'stu-' + Date.now(),
                 name: document.getElementById('stu-name').value.trim(),
-                nis: document.getElementById('stu-nis').value.trim(),
                 role: document.getElementById('stu-role').value,
                 contact: document.getElementById('stu-contact').value.trim()
             };
@@ -2048,6 +2247,7 @@
             renderHeaderAndSettings();
             renderRoleStatusBar();
             renderStats();
+            renderAttendance();
             renderAnnouncements();
             renderTasks();
             renderSchedule();
