@@ -228,7 +228,7 @@
                 Kelas XI TKJ 2
             </h1>
             <p id="hero-class-desc" class="text-emerald-100/90 max-w-2xl text-sm sm:text-base leading-relaxed mb-7">
-                Catatan bersama, jadwal pelajaran & piket, tugas aktif, galeri kenang-kenangan, serta daftar anggota kelas yang tersinkronisasi langsung.
+                Catatan bersama, absensi & rekap kehadiran, kas kelas, jadwal pelajaran & piket, tugas aktif, galeri kenang-kenangan, serta daftar anggota kelas yang tersinkronisasi langsung.
             </p>
 
             <!-- Foto Bersama Kelas Ukuran Besar di Tengah -->
@@ -264,12 +264,16 @@
             </div>
 
             <!-- Pilihan Menu Utama di Tengah -->
-            <div class="w-full max-w-4xl mb-7">
+            <div class="w-full max-w-5xl mb-7">
                 <p class="text-xs uppercase tracking-widest font-semibold text-emerald-300/90 mb-3">Pilih Menu Kelas</p>
                 <div id="hero-quick-menus" class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
                     <button type="button" data-quick-tab="attendance" onclick="selectMenuFromHero('attendance')" class="quick-menu-btn px-4 py-2.5 rounded-2xl bg-[#102119]/90 hover:bg-emerald-800/80 text-emerald-50 border border-emerald-600/40 text-xs sm:text-sm font-semibold transition flex items-center gap-2 cursor-pointer">
                         <span>📋</span>
-                        <span>Absensi</span>
+                        <span>Absensi & Rekap</span>
+                    </button>
+                    <button type="button" data-quick-tab="kas" onclick="selectMenuFromHero('kas')" class="quick-menu-btn px-4 py-2.5 rounded-2xl bg-[#102119]/90 hover:bg-emerald-800/80 text-emerald-50 border border-emerald-600/40 text-xs sm:text-sm font-semibold transition flex items-center gap-2 cursor-pointer">
+                        <span>💰</span>
+                        <span>Uang Kas</span>
                     </button>
                     <button type="button" data-quick-tab="piket" onclick="selectMenuFromHero('piket')" class="quick-menu-btn px-4 py-2.5 rounded-2xl bg-[#102119]/90 hover:bg-emerald-800/80 text-emerald-50 border border-emerald-600/40 text-xs sm:text-sm font-semibold transition flex items-center gap-2 cursor-pointer">
                         <span>🧹</span>
@@ -320,7 +324,8 @@
         <!-- Navigasi Tab Sekunder -->
         <div class="bg-white border border-slate-200 rounded-2xl p-2 flex flex-wrap items-center justify-center gap-1.5 shadow-xs">
             <button type="button" data-tab="all" onclick="switchTab('all')" class="tab-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:bg-stone-100 transition">✨ Semua Info</button>
-            <button type="button" data-tab="attendance" onclick="switchTab('attendance')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:bg-stone-100 transition">📋 Absensi</button>
+            <button type="button" data-tab="attendance" onclick="switchTab('attendance')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:bg-stone-100 transition">📋 Absensi & Rekap</button>
+            <button type="button" data-tab="kas" onclick="switchTab('kas')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:bg-stone-100 transition">💰 Uang Kas</button>
             <button type="button" data-tab="announcements" onclick="switchTab('announcements')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:bg-stone-100 transition">📢 Pengumuman</button>
             <button type="button" data-tab="tasks" onclick="switchTab('tasks')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:bg-stone-100 transition">📚 Tugas & PR</button>
             <button type="button" data-tab="schedule" onclick="switchTab('schedule')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:bg-stone-100 transition">📅 Jadwal Pelajaran</button>
@@ -332,42 +337,172 @@
         <!-- Ringkasan Statistik Cepat -->
         <div id="stats-row" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
 
-        <!-- Bagian 0: Absensi Harian Kelas -->
+        <!-- Bagian 0: Absensi Harian & Rekap Bulanan -->
         <section id="section-attendance" class="space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900">📋 Absensi Harian Kelas</h2>
-                    <p class="text-xs sm:text-sm text-slate-500">Rekap kehadiran siswa XI TKJ 2 per tanggal (sinkron langsung ke Firebase)</p>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900">📋 Absensi & Rekap Kehadiran</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">Input absensi harian serta lihat rekap akumulasi kehadiran per bulan</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
-                    <input id="attendance-date" type="date" onchange="onAttendanceDateChange()" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-700">
-                    <button id="btn-mark-all-present" type="button" onclick="markAllPresent()" class="hidden px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-800 text-xs sm:text-sm font-semibold transition">
-                        ✓ Hadir Semua
-                    </button>
-                    <button id="btn-save-attendance" type="button" onclick="saveAttendanceToCloud()" class="hidden px-3.5 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs sm:text-sm font-semibold transition">
-                        Simpan Absensi
+                    <div class="inline-flex rounded-xl bg-stone-100 p-1 border border-slate-200">
+                        <button id="att-subtab-daily" type="button" onclick="switchAttendanceSubtab('daily')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-800 text-white transition">Input Harian</button>
+                        <button id="att-subtab-recap" type="button" onclick="switchAttendanceSubtab('recap')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-700 hover:bg-white/70 transition">📊 Rekap Bulanan</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sub-tampilan 1: Absensi Harian -->
+            <div id="attendance-daily-view" class="space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-white border border-slate-200 rounded-2xl p-3.5 shadow-xs">
+                    <div class="flex items-center gap-2">
+                        <label for="attendance-date" class="text-xs font-semibold text-slate-600">Tanggal:</label>
+                        <input id="attendance-date" type="date" onchange="onAttendanceDateChange()" class="px-3.5 py-1.5 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-700">
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="btn-mark-all-present" type="button" onclick="markAllPresent()" class="hidden px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-800 text-xs sm:text-sm font-semibold transition">
+                            ✓ Hadir Semua
+                        </button>
+                        <button id="btn-save-attendance" type="button" onclick="saveAttendanceToCloud()" class="hidden px-3.5 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs sm:text-sm font-semibold transition">
+                            Simpan Absensi
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Ringkasan Kehadiran Hari Terpilih -->
+                <div id="attendance-summary" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+
+                <!-- Daftar Absensi Siswa -->
+                <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                            <thead>
+                                <tr class="bg-stone-50 border-b border-slate-200 text-slate-600">
+                                    <th class="py-3 px-4 font-semibold w-14">No</th>
+                                    <th class="py-3 px-4 font-semibold">Nama Lengkap</th>
+                                    <th class="py-3 px-4 font-semibold">Jabatan</th>
+                                    <th class="py-3 px-4 font-semibold">Status Kehadiran</th>
+                                    <th class="py-3 px-4 font-semibold">Keterangan</th>
+                                </tr>
+                            </thead>
+                            <tbody id="attendance-tbody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sub-tampilan 2: Rekap Absensi Bulanan / Keseluruhan -->
+            <div id="attendance-recap-view" class="hidden space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-white border border-slate-200 rounded-2xl p-3.5 shadow-xs">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <label for="recap-month-select" class="text-xs font-semibold text-slate-600">Periode Rekap:</label>
+                        <select id="recap-month-select" onchange="renderAttendanceRecap()" class="px-3.5 py-1.5 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-700"></select>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span id="recap-days-count" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-900 border border-emerald-200">0 Hari Tercatat</span>
+                        <button type="button" onclick="exportAttendanceRecapCSV()" class="px-3.5 py-1.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold transition">
+                            ⬇️ Unduh Rekap (CSV)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Kartu Ringkasan Rekap Periode -->
+                <div id="attendance-recap-summary" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+
+                <!-- Tabel Rekap Kehadiran per Siswa -->
+                <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                            <thead>
+                                <tr class="bg-stone-50 border-b border-slate-200 text-slate-600">
+                                    <th class="py-3 px-4 font-semibold w-12">No</th>
+                                    <th class="py-3 px-4 font-semibold">Nama Lengkap</th>
+                                    <th class="py-3 px-4 font-semibold text-center">Hadir</th>
+                                    <th class="py-3 px-4 font-semibold text-center">Sakit</th>
+                                    <th class="py-3 px-4 font-semibold text-center">Izin</th>
+                                    <th class="py-3 px-4 font-semibold text-center">Alfa</th>
+                                    <th class="py-3 px-4 font-semibold text-center">Persentase</th>
+                                </tr>
+                            </thead>
+                            <tbody id="attendance-recap-tbody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bagian Kas Kelas -->
+        <section id="section-kas" class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900">💰 Uang Kas Kelas</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">Laporan saldo kas, pemasukan iuran, dan pengeluaran keperluan kelas secara transparan</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="btn-add-kas" type="button" onclick="openKasModal()" class="hidden px-3.5 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs sm:text-sm font-semibold transition">
+                        + Catat Transaksi Kas
                     </button>
                 </div>
             </div>
 
-            <!-- Ringkasan Kehadiran Hari Terpilih -->
-            <div id="attendance-summary" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+            <!-- Ringkasan Saldo Kas -->
+            <div id="kas-summary-cards" class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4"></div>
 
-            <!-- Daftar Absensi Siswa -->
-            <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
-                <div class="overflow-x-auto">
+            <!-- Sub-tab Kas: Riwayat Transaksi & Status Iuran Siswa -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-xs space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                    <div class="inline-flex rounded-xl bg-stone-100 p-1 border border-slate-200">
+                        <button id="kas-subtab-tx" type="button" onclick="switchKasSubtab('tx')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-800 text-white transition">📒 Riwayat Kas</button>
+                        <button id="kas-subtab-dues" type="button" onclick="switchKasSubtab('dues')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-700 hover:bg-white/70 transition">🧾 Status Iuran Siswa</button>
+                    </div>
+                    <div id="kas-filter-wrap" class="flex items-center gap-1.5">
+                        <button type="button" onclick="setKasFilter('Semua')" id="kas-filter-Semua" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-800 text-white">Semua</button>
+                        <button type="button" onclick="setKasFilter('Masuk')" id="kas-filter-Masuk" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-stone-100 text-slate-700">Pemasukan</button>
+                        <button type="button" onclick="setKasFilter('Keluar')" id="kas-filter-Keluar" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-stone-100 text-slate-700">Pengeluaran</button>
+                    </div>
+                </div>
+
+                <!-- Tabel Riwayat Transaksi Kas -->
+                <div id="kas-tx-view" class="overflow-x-auto">
                     <table class="w-full text-left border-collapse text-xs sm:text-sm">
                         <thead>
                             <tr class="bg-stone-50 border-b border-slate-200 text-slate-600">
-                                <th class="py-3 px-4 font-semibold w-14">No</th>
-                                <th class="py-3 px-4 font-semibold">Nama Lengkap</th>
-                                <th class="py-3 px-4 font-semibold">Jabatan</th>
-                                <th class="py-3 px-4 font-semibold">Status Kehadiran</th>
+                                <th class="py-3 px-4 font-semibold">Tanggal</th>
+                                <th class="py-3 px-4 font-semibold">Jenis</th>
                                 <th class="py-3 px-4 font-semibold">Keterangan</th>
+                                <th class="py-3 px-4 font-semibold text-right">Nominal</th>
+                                <th id="kas-admin-col" class="hidden py-3 px-4 font-semibold text-right">Aksi</th>
                             </tr>
                         </thead>
-                        <tbody id="attendance-tbody" class="divide-y divide-slate-100"></tbody>
+                        <tbody id="kas-tx-tbody" class="divide-y divide-slate-100"></tbody>
                     </table>
+                </div>
+
+                <!-- Tabel Checklist Iuran Kas per Siswa -->
+                <div id="kas-dues-view" class="hidden space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <label for="kas-dues-month" class="text-xs font-semibold text-slate-600">Bulan Iuran:</label>
+                            <input id="kas-dues-month" type="month" onchange="renderKasDues()" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold">
+                        </div>
+                        <p id="kas-dues-stats" class="text-xs font-semibold text-emerald-800"></p>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                            <thead>
+                                <tr class="bg-stone-50 border-b border-slate-200 text-slate-600">
+                                    <th class="py-3 px-4 font-semibold w-12">No</th>
+                                    <th class="py-3 px-4 font-semibold">Nama Siswa</th>
+                                    <th class="py-3 px-4 font-semibold text-center">Minggu 1</th>
+                                    <th class="py-3 px-4 font-semibold text-center">Minggu 2</th>
+                                    <th class="py-3 px-4 font-semibold text-center">Minggu 3</th>
+                                    <th class="py-3 px-4 font-semibold text-center">Minggu 4</th>
+                                    <th class="py-3 px-4 font-semibold text-right">Total Minggu</th>
+                                </tr>
+                            </thead>
+                            <tbody id="kas-dues-tbody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </section>
@@ -497,7 +632,7 @@
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Peran Akses</label>
                     <select id="login-role" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
-                        <option value="editor">Pengedit / Sekretaris (Tambah & Edit Info)</option>
+                        <option value="editor">Pengedit / Sekretaris / Bendahara (Tambah & Edit Info)</option>
                         <option value="admin">Admin Utama / Ketua Kelas (Kontrol Penuh)</option>
                     </select>
                 </div>
@@ -509,6 +644,44 @@
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" onclick="closeModal('modal-login')" class="px-4 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold">Batal</button>
                     <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs sm:text-sm font-semibold">Masuk</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL TRANSAKSI KAS KELAS ==================== -->
+    <div id="modal-kas" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="modal-card modal-animate bg-white rounded-3xl max-w-lg w-full p-6 border border-slate-200 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 id="modal-kas-title" class="text-xl font-bold text-slate-900">Catat Transaksi Uang Kas</h3>
+                <button type="button" onclick="closeModal('modal-kas')" class="p-1.5 rounded-xl hover:bg-stone-100 text-slate-500">&times;</button>
+            </div>
+            <form onsubmit="saveKasTransaction(event)" class="space-y-3">
+                <input type="hidden" id="kas-id">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Jenis Transaksi</label>
+                        <select id="kas-type" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                            <option value="Masuk">Pemasukan (+)</option>
+                            <option value="Keluar">Pengeluaran (-)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal</label>
+                        <input id="kas-date" type="date" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nominal (Rp)</label>
+                    <input id="kas-amount" type="number" min="500" step="500" required placeholder="Contoh: 50000" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Keterangan</label>
+                    <input id="kas-desc" type="text" required placeholder="Contoh: Iuran Kas Mingguan / Beli Spidol & Penghapus Papan" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-kas')" class="px-4 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs sm:text-sm font-semibold">Simpan Transaksi</button>
                 </div>
             </form>
         </div>
@@ -778,6 +951,10 @@
                     </div>
                 </div>
                 <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nominal Iuran Kas per Minggu (Rp)</label>
+                    <input id="set-weekly-dues" type="number" min="1000" step="500" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                </div>
+                <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Ganti Foto Bersama Utama (Upload dari HP)</label>
                     <input type="file" accept="image/*" onchange="handleHeroPhotoUpload(event)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-800 file:text-white">
                     <input type="hidden" id="set-hero-photo-data">
@@ -851,13 +1028,14 @@
     <script>
         // ==================== KONFIGURASI FIREBASE REALTIME DATABASE ====================
         const FIREBASE_DB_URL = 'https://xitkj2-a0b65-default-rtdb.firebaseio.com/kelasData.json';
-        const LOCAL_STORAGE_KEY = 'portal_kelas_xi_tkj_2_cache_v1';
+        const LOCAL_STORAGE_KEY = 'portal_kelas_xi_tkj_2_cache_v3';
         const COMPLETED_TASKS_KEY = 'portal_kelas_xi_tkj_2_completed_tasks';
         const ROLE_SESSION_KEY = 'portal_kelas_xi_tkj_2_role';
         const THEME_STORAGE_KEY = 'xi_tkj_2_theme';
 
         // Data awal bawaan kelas XI TKJ 2
         function getDefaultData() {
+            const currentMonth = new Date().toISOString().slice(0, 7);
             return {
                 updatedAt: Date.now(),
                 settings: {
@@ -869,8 +1047,40 @@
                     heroPhoto: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1600&q=85',
                     smkLogo: '',
                     classLogo: '',
+                    weeklyDues: 5000,
                     editorPin: 'edit123',
                     adminPin: 'admin123'
+                },
+                kasTransactions: [
+                    {
+                        id: 'kas-1',
+                        date: '2026-11-24',
+                        type: 'Masuk',
+                        description: 'Saldo Awal & Iuran Kas Minggu ke-4 November',
+                        amount: 160000
+                    },
+                    {
+                        id: 'kas-2',
+                        date: '2026-11-27',
+                        type: 'Keluar',
+                        description: 'Pembelian Spidol Papan Tulis, Penghapus & Tisu Lab',
+                        amount: 35000
+                    },
+                    {
+                        id: 'kas-3',
+                        date: '2026-12-01',
+                        type: 'Masuk',
+                        description: 'Iuran Kas Mingguan Siswa (Putaran Awal Desember)',
+                        amount: 40000
+                    }
+                ],
+                kasDues: {
+                    [currentMonth]: {
+                        'stu-1': [true, false, false, false],
+                        'stu-2': [true, false, false, false],
+                        'stu-3': [true, false, false, false],
+                        'stu-4': [true, false, false, false]
+                    }
                 },
                 announcements: [
                     {
@@ -992,6 +1202,10 @@
         let activeTab = 'all';
         let activeMemoryAlbum = 'Semua';
         let selectedAttendanceDate = new Date().toISOString().slice(0, 10);
+        let attendanceSubtab = 'daily'; // 'daily' | 'recap'
+        let kasSubtab = 'tx'; // 'tx' | 'dues'
+        let kasFilter = 'Semua'; // 'Semua' | 'Masuk' | 'Keluar'
+        let selectedKasDuesMonth = new Date().toISOString().slice(0, 7);
         let draftAttendance = {};
         let completedTasks = loadCompletedTasks();
         let isSavingToCloud = false;
@@ -1013,6 +1227,8 @@
             return {
                 updatedAt: incoming.updatedAt || Date.now(),
                 settings: { ...def.settings, ...(incoming.settings || {}) },
+                kasTransactions: Array.isArray(incoming.kasTransactions) ? incoming.kasTransactions : def.kasTransactions,
+                kasDues: incoming.kasDues && typeof incoming.kasDues === 'object' ? incoming.kasDues : def.kasDues,
                 announcements: Array.isArray(incoming.announcements) ? incoming.announcements : def.announcements,
                 tasks: Array.isArray(incoming.tasks) ? incoming.tasks : def.tasks,
                 schedule: incoming.schedule && typeof incoming.schedule === 'object' ? incoming.schedule : def.schedule,
@@ -1048,6 +1264,11 @@
                 .replace(/>/g, '&gt;')
                 .replace(/"/g, '&quot;')
                 .replace(/'/g, '&#039;');
+        }
+
+        function formatRupiah(num) {
+            const val = Number(num) || 0;
+            return 'Rp ' + val.toLocaleString('id-ID');
         }
 
         // ==================== MODE GELAP / TERANG ====================
@@ -1102,6 +1323,7 @@
         function isAnyModalOpen() {
             const modalIds = [
                 'modal-login',
+                'modal-kas',
                 'modal-announcement',
                 'modal-task',
                 'modal-schedule',
@@ -1136,7 +1358,6 @@
                 const remoteData = await res.json();
 
                 if (!remoteData) {
-                    // Database masih kosong -> unggah data bawaan XI TKJ 2 otomatis
                     await saveToCloud(false);
                 } else {
                     const merged = mergeWithDefaults(remoteData);
@@ -1205,18 +1426,17 @@
         function switchTab(tabName) {
             activeTab = tabName;
 
-            // Sorot tab bar sekunder
             document.querySelectorAll('.tab-btn').forEach(btn => {
                 btn.classList.toggle('active', btn.dataset.tab === tabName);
             });
 
-            // Sorot tombol menu di tengah hero
             document.querySelectorAll('.quick-menu-btn').forEach(btn => {
                 btn.classList.toggle('active', btn.dataset.quickTab === tabName);
             });
 
             const sections = {
                 attendance: document.getElementById('section-attendance'),
+                kas: document.getElementById('section-kas'),
                 announcements: document.getElementById('section-announcements'),
                 tasks: document.getElementById('section-tasks'),
                 schedule: document.getElementById('section-schedule'),
@@ -1298,7 +1518,7 @@
                     </button>
                 `;
             } else {
-                const roleLabel = isAdmin() ? 'Admin Utama' : 'Pengedit / Sekretaris';
+                const roleLabel = isAdmin() ? 'Admin Utama' : 'Pengedit / Sekretaris / Bendahara';
                 const badgeStyle = isAdmin() ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-900';
                 authControls.innerHTML = `
                     <button type="button" onclick="logoutRole()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition">
@@ -1317,9 +1537,10 @@
                 `;
             }
 
-            // Tampilkan/sembunyikan tombol tambah/edit sesuai peran
             document.getElementById('btn-mark-all-present').classList.toggle('hidden', !canEdit());
             document.getElementById('btn-save-attendance').classList.toggle('hidden', !canEdit());
+            document.getElementById('btn-add-kas').classList.toggle('hidden', !canEdit());
+            document.getElementById('kas-admin-col').classList.toggle('hidden', !canEdit());
             document.getElementById('btn-add-announcement').classList.toggle('hidden', !canEdit());
             document.getElementById('btn-add-task').classList.toggle('hidden', !canEdit());
             document.getElementById('btn-add-memory').classList.toggle('hidden', !canEdit());
@@ -1327,24 +1548,577 @@
             document.getElementById('student-admin-col').classList.toggle('hidden', !isAdmin());
         }
 
+        function getKasTotals() {
+            let totalIn = 0;
+            let totalOut = 0;
+            (classData.kasTransactions || []).forEach(tx => {
+                const amt = Number(tx.amount) || 0;
+                if (tx.type === 'Masuk') totalIn += amt;
+                else totalOut += amt;
+            });
+            return { totalIn, totalOut, balance: totalIn - totalOut };
+        }
+
         function renderStats() {
             const pendingTasks = classData.tasks.filter(t => !completedTasks[t.id]).length;
+            const { balance } = getKasTotals();
             const stats = [
                 { label: 'Total Siswa', value: classData.students.length + ' Siswa', icon: '👥' },
+                { label: 'Saldo Uang Kas', value: formatRupiah(balance), icon: '💰' },
                 { label: 'Tugas Belum Selesai', value: pendingTasks + ' Tugas', icon: '📚' },
-                { label: 'Pengumuman Aktif', value: classData.announcements.length + ' Info', icon: '📢' },
-                { label: 'Foto Kenangan', value: classData.memories.length + ' Foto', icon: '📸' }
+                { label: 'Hari Absensi Tercatat', value: Object.keys(classData.attendance || {}).length + ' Hari', icon: '📋' }
             ];
 
             document.getElementById('stats-row').innerHTML = stats.map(st => `
                 <div class="bg-white border border-slate-200 rounded-2xl p-4 flex items-center gap-3 shadow-xs">
                     <div class="w-10 h-10 rounded-xl bg-stone-100 flex items-center justify-center text-lg shrink-0">${st.icon}</div>
-                    <div>
+                    <div class="min-w-0">
                         <p class="text-[11px] font-medium text-slate-500">${st.label}</p>
-                        <p class="text-base sm:text-lg font-bold text-slate-900">${st.value}</p>
+                        <p class="text-base sm:text-lg font-bold text-slate-900 truncate">${st.value}</p>
                     </div>
                 </div>
             `).join('');
+        }
+
+        // ==================== RENDER & KELOLA ABSENSI HARIAN + REKAP ====================
+        function switchAttendanceSubtab(mode) {
+            attendanceSubtab = mode;
+            const dailyBtn = document.getElementById('att-subtab-daily');
+            const recapBtn = document.getElementById('att-subtab-recap');
+            const dailyView = document.getElementById('attendance-daily-view');
+            const recapView = document.getElementById('attendance-recap-view');
+
+            if (mode === 'daily') {
+                dailyBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-800 text-white transition';
+                recapBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-700 hover:bg-white/70 transition';
+                dailyView.classList.remove('hidden');
+                recapView.classList.add('hidden');
+                renderAttendance();
+            } else {
+                recapBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-800 text-white transition';
+                dailyBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-700 hover:bg-white/70 transition';
+                recapView.classList.remove('hidden');
+                dailyView.classList.add('hidden');
+                renderAttendanceRecap();
+            }
+        }
+
+        function getAttendanceForDate(dateStr) {
+            const saved = (classData.attendance && classData.attendance[dateStr]) ? classData.attendance[dateStr] : {};
+            const result = {};
+            classData.students.forEach(stu => {
+                const entry = saved[stu.id] || {};
+                result[stu.id] = {
+                    status: entry.status || 'Hadir',
+                    note: entry.note || ''
+                };
+            });
+            return result;
+        }
+
+        function onAttendanceDateChange() {
+            const input = document.getElementById('attendance-date');
+            if (input && input.value) {
+                selectedAttendanceDate = input.value;
+            }
+            draftAttendance = getAttendanceForDate(selectedAttendanceDate);
+            renderAttendance();
+        }
+
+        function setStudentAttendanceStatus(studentId, status) {
+            if (!canEdit()) return;
+            if (!draftAttendance[studentId]) {
+                draftAttendance[studentId] = { status: 'Hadir', note: '' };
+            }
+            draftAttendance[studentId].status = status;
+            renderAttendance();
+        }
+
+        function setStudentAttendanceNote(studentId, note) {
+            if (!canEdit()) return;
+            if (!draftAttendance[studentId]) {
+                draftAttendance[studentId] = { status: 'Hadir', note: '' };
+            }
+            draftAttendance[studentId].note = note;
+        }
+
+        function markAllPresent() {
+            if (!canEdit()) return;
+            classData.students.forEach(stu => {
+                draftAttendance[stu.id] = {
+                    status: 'Hadir',
+                    note: draftAttendance[stu.id] ? draftAttendance[stu.id].note : ''
+                };
+            });
+            renderAttendance();
+            showToast('Semua siswa ditandai Hadir. Klik Simpan Absensi untuk mengunggah.');
+        }
+
+        async function saveAttendanceToCloud() {
+            if (!canEdit()) return;
+            if (!classData.attendance || typeof classData.attendance !== 'object') {
+                classData.attendance = {};
+            }
+            classData.attendance[selectedAttendanceDate] = JSON.parse(JSON.stringify(draftAttendance));
+            renderAll();
+            await saveToCloud(true);
+        }
+
+        function renderAttendance() {
+            const dateInput = document.getElementById('attendance-date');
+            if (dateInput && dateInput.value !== selectedAttendanceDate) {
+                dateInput.value = selectedAttendanceDate;
+            }
+
+            if (!Object.keys(draftAttendance).length && classData.students.length) {
+                draftAttendance = getAttendanceForDate(selectedAttendanceDate);
+            } else {
+                classData.students.forEach(stu => {
+                    if (!draftAttendance[stu.id]) {
+                        const saved = (classData.attendance && classData.attendance[selectedAttendanceDate] && classData.attendance[selectedAttendanceDate][stu.id]) || {};
+                        draftAttendance[stu.id] = { status: saved.status || 'Hadir', note: saved.note || '' };
+                    }
+                });
+            }
+
+            const counts = { Hadir: 0, Sakit: 0, Izin: 0, Alfa: 0 };
+            classData.students.forEach(stu => {
+                const st = (draftAttendance[stu.id] && draftAttendance[stu.id].status) || 'Hadir';
+                if (counts[st] !== undefined) counts[st]++;
+                else counts.Hadir++;
+            });
+
+            const summaryItems = [
+                { label: 'Hadir', count: counts.Hadir, badge: 'bg-emerald-100 text-emerald-900', icon: '✅' },
+                { label: 'Sakit', count: counts.Sakit, badge: 'bg-amber-100 text-amber-900', icon: '🤒' },
+                { label: 'Izin', count: counts.Izin, badge: 'bg-sky-100 text-sky-900', icon: '📝' },
+                { label: 'Alfa', count: counts.Alfa, badge: 'bg-rose-100 text-rose-900', icon: '❌' }
+            ];
+
+            document.getElementById('attendance-summary').innerHTML = summaryItems.map(item => `
+                <div class="bg-white border border-slate-200 rounded-2xl p-3.5 flex items-center justify-between shadow-xs">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-base">${item.icon}</span>
+                        <span class="text-xs sm:text-sm font-semibold text-slate-700">${item.label}</span>
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${item.badge}">${item.count}</span>
+                </div>
+            `).join('');
+
+            const statuses = [
+                { key: 'Hadir', activeClass: 'bg-emerald-700 text-white border-emerald-700' },
+                { key: 'Sakit', activeClass: 'bg-amber-600 text-white border-amber-600' },
+                { key: 'Izin', activeClass: 'bg-sky-600 text-white border-sky-600' },
+                { key: 'Alfa', activeClass: 'bg-rose-600 text-white border-rose-600' }
+            ];
+
+            const statusBadgeMap = {
+                Hadir: 'bg-emerald-100 text-emerald-900',
+                Sakit: 'bg-amber-100 text-amber-900',
+                Izin: 'bg-sky-100 text-sky-900',
+                Alfa: 'bg-rose-100 text-rose-900'
+            };
+
+            const tbody = document.getElementById('attendance-tbody');
+            if (!classData.students.length) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-6 px-4 text-center text-slate-500">Belum ada data siswa.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = classData.students.map((stu, idx) => {
+                const record = draftAttendance[stu.id] || { status: 'Hadir', note: '' };
+                return `
+                    <tr class="hover:bg-stone-50/70">
+                        <td class="py-3 px-4 text-slate-500">${idx + 1}</td>
+                        <td class="py-3 px-4 font-semibold text-slate-900">${escapeHtml(stu.name)}</td>
+                        <td class="py-3 px-4">
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${stu.role === 'Anggota' ? 'bg-stone-100 text-slate-700' : 'bg-amber-100 text-amber-900'}">${escapeHtml(stu.role)}</span>
+                        </td>
+                        <td class="py-3 px-4">
+                            ${canEdit() ? `
+                                <div class="flex flex-wrap gap-1.5">
+                                    ${statuses.map(st => `
+                                        <button type="button" onclick="setStudentAttendanceStatus('${stu.id}', '${st.key}')" class="px-2.5 py-1 rounded-lg border text-[11px] font-bold transition ${record.status === st.key ? st.activeClass : 'bg-white border-slate-200 text-slate-600 hover:bg-stone-100'}">
+                                            ${st.key}
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            ` : `
+                                <span class="px-2.5 py-1 rounded-full text-xs font-bold ${statusBadgeMap[record.status] || statusBadgeMap.Hadir}">${escapeHtml(record.status)}</span>
+                            `}
+                        </td>
+                        <td class="py-3 px-4">
+                            ${canEdit() ? `
+                                <input type="text" value="${escapeHtml(record.note)}" oninput="setStudentAttendanceNote('${stu.id}', this.value)" placeholder="Catatan (opsional)..." class="w-full min-w-[140px] px-2.5 py-1 rounded-lg border border-slate-200 text-xs">
+                            ` : `
+                                <span class="text-slate-600">${escapeHtml(record.note || '-')}</span>
+                            `}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function computeRecapStats(periodFilter) {
+            const attendanceMap = classData.attendance || {};
+            const allDates = Object.keys(attendanceMap).sort();
+            const matchedDates = periodFilter === 'ALL'
+                ? allDates
+                : allDates.filter(d => d.startsWith(periodFilter));
+
+            const rows = classData.students.map(stu => {
+                let Hadir = 0, Sakit = 0, Izin = 0, Alfa = 0;
+                matchedDates.forEach(dateKey => {
+                    const dayRecord = attendanceMap[dateKey] || {};
+                    const st = dayRecord[stu.id] ? dayRecord[stu.id].status : null;
+                    if (st === 'Hadir') Hadir++;
+                    else if (st === 'Sakit') Sakit++;
+                    else if (st === 'Izin') Izin++;
+                    else if (st === 'Alfa') Alfa++;
+                });
+                const totalRecorded = Hadir + Sakit + Izin + Alfa;
+                const pct = totalRecorded > 0 ? Math.round((Hadir / totalRecorded) * 100) : 0;
+                return {
+                    student: stu,
+                    Hadir,
+                    Sakit,
+                    Izin,
+                    Alfa,
+                    totalRecorded,
+                    pct
+                };
+            });
+
+            return { matchedDates, rows };
+        }
+
+        function renderAttendanceRecap() {
+            const select = document.getElementById('recap-month-select');
+            if (!select) return;
+
+            const attendanceMap = classData.attendance || {};
+            const monthsSet = new Set([new Date().toISOString().slice(0, 7)]);
+            Object.keys(attendanceMap).forEach(d => {
+                if (d.length >= 7) monthsSet.add(d.slice(0, 7));
+            });
+
+            const sortedMonths = Array.from(monthsSet).sort().reverse();
+            const prevValue = select.value || sortedMonths[0];
+
+            const monthNames = {
+                '01': 'Januari', '02': 'Februari', '03': 'Maret', '04': 'April',
+                '05': 'Mei', '06': 'Juni', '07': 'Juli', '08': 'Agustus',
+                '09': 'September', '10': 'Oktober', '11': 'November', '12': 'Desember'
+            };
+
+            select.innerHTML = sortedMonths.map(ym => {
+                const [y, m] = ym.split('-');
+                const label = `${monthNames[m] || m} ${y}`;
+                return `<option value="${ym}">${label}</option>`;
+            }).join('') + `<option value="ALL">Semua Periode Tercatat</option>`;
+
+            if ([...sortedMonths, 'ALL'].includes(prevValue)) {
+                select.value = prevValue;
+            }
+
+            const period = select.value;
+            const { matchedDates, rows } = computeRecapStats(period);
+
+            document.getElementById('recap-days-count').textContent = `${matchedDates.length} Hari Tercatat`;
+
+            let totalHadir = 0, totalSakit = 0, totalIzin = 0, totalAlfa = 0;
+            rows.forEach(r => {
+                totalHadir += r.Hadir;
+                totalSakit += r.Sakit;
+                totalIzin += r.Izin;
+                totalAlfa += r.Alfa;
+            });
+
+            document.getElementById('attendance-recap-summary').innerHTML = [
+                { label: 'Total Kehadiran', val: totalHadir, cls: 'bg-emerald-100 text-emerald-900', icon: '✅' },
+                { label: 'Total Sakit', val: totalSakit, cls: 'bg-amber-100 text-amber-900', icon: '🤒' },
+                { label: 'Total Izin', val: totalIzin, cls: 'bg-sky-100 text-sky-900', icon: '📝' },
+                { label: 'Total Alfa', val: totalAlfa, cls: 'bg-rose-100 text-rose-900', icon: '❌' }
+            ].map(c => `
+                <div class="bg-white border border-slate-200 rounded-2xl p-3.5 flex items-center justify-between shadow-xs">
+                    <div class="flex items-center gap-2">
+                        <span>${c.icon}</span>
+                        <span class="text-xs sm:text-sm font-semibold text-slate-700">${c.label}</span>
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${c.cls}">${c.val}</span>
+                </div>
+            `).join('');
+
+            const tbody = document.getElementById('attendance-recap-tbody');
+            if (!rows.length) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-6 px-4 text-center text-slate-500">Belum ada data siswa.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = rows.map((r, idx) => {
+                const pctColor = r.totalRecorded === 0
+                    ? 'bg-stone-100 text-slate-600'
+                    : r.pct >= 85
+                        ? 'bg-emerald-100 text-emerald-900'
+                        : r.pct >= 70
+                            ? 'bg-amber-100 text-amber-900'
+                            : 'bg-rose-100 text-rose-900';
+
+                return `
+                    <tr class="hover:bg-stone-50/70">
+                        <td class="py-3 px-4 text-slate-500">${idx + 1}</td>
+                        <td class="py-3 px-4 font-semibold text-slate-900">${escapeHtml(r.student.name)}</td>
+                        <td class="py-3 px-4 text-center font-bold text-emerald-700">${r.Hadir}</td>
+                        <td class="py-3 px-4 text-center font-bold text-amber-700">${r.Sakit}</td>
+                        <td class="py-3 px-4 text-center font-bold text-sky-700">${r.Izin}</td>
+                        <td class="py-3 px-4 text-center font-bold text-rose-700">${r.Alfa}</td>
+                        <td class="py-3 px-4 text-center">
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${pctColor}">${r.totalRecorded ? r.pct + '%' : '-'}</span>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function exportAttendanceRecapCSV() {
+            const select = document.getElementById('recap-month-select');
+            const period = select ? select.value : 'ALL';
+            const { matchedDates, rows } = computeRecapStats(period);
+
+            if (!matchedDates.length) {
+                showToast('Belum ada data absensi tersimpan pada periode ini.');
+                return;
+            }
+
+            const lines = [
+                ['No', 'Nama Siswa', 'Jabatan', 'Hadir', 'Sakit', 'Izin', 'Alfa', 'Total Hari', 'Persentase Kehadiran'].join(',')
+            ];
+            rows.forEach((r, idx) => {
+                lines.push([
+                    idx + 1,
+                    `"${r.student.name.replace(/"/g, '""')}"`,
+                    `"${r.student.role.replace(/"/g, '""')}"`,
+                    r.Hadir,
+                    r.Sakit,
+                    r.Izin,
+                    r.Alfa,
+                    r.totalRecorded,
+                    r.pct + '%'
+                ].join(','));
+            });
+
+            const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `Rekap_Absensi_${classData.settings.className.replace(/\s+/g, '_')}_${period}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast('File CSV rekap absensi berhasil diunduh.');
+        }
+
+        // ==================== RENDER & KELOLA UANG KAS KELAS ====================
+        function switchKasSubtab(mode) {
+            kasSubtab = mode;
+            const txBtn = document.getElementById('kas-subtab-tx');
+            const duesBtn = document.getElementById('kas-subtab-dues');
+            const txView = document.getElementById('kas-tx-view');
+            const duesView = document.getElementById('kas-dues-view');
+            const filterWrap = document.getElementById('kas-filter-wrap');
+
+            if (mode === 'tx') {
+                txBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-800 text-white transition';
+                duesBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-700 hover:bg-white/70 transition';
+                txView.classList.remove('hidden');
+                duesView.classList.add('hidden');
+                filterWrap.classList.remove('hidden');
+            } else {
+                duesBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-800 text-white transition';
+                txBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-700 hover:bg-white/70 transition';
+                duesView.classList.remove('hidden');
+                txView.classList.add('hidden');
+                filterWrap.classList.add('hidden');
+                renderKasDues();
+            }
+        }
+
+        function setKasFilter(filter) {
+            kasFilter = filter;
+            ['Semua', 'Masuk', 'Keluar'].forEach(f => {
+                const btn = document.getElementById('kas-filter-' + f);
+                if (!btn) return;
+                btn.className = f === filter
+                    ? 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-800 text-white'
+                    : 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-stone-100 text-slate-700';
+            });
+            renderKas();
+        }
+
+        function renderKas() {
+            const { totalIn, totalOut, balance } = getKasTotals();
+
+            document.getElementById('kas-summary-cards').innerHTML = [
+                { label: 'Saldo Kas Saat Ini', val: formatRupiah(balance), badge: 'bg-emerald-100 text-emerald-900', icon: '🏦' },
+                { label: 'Total Pemasukan', val: formatRupiah(totalIn), badge: 'bg-sky-100 text-sky-900', icon: '📈' },
+                { label: 'Total Pengeluaran', val: formatRupiah(totalOut), badge: 'bg-rose-100 text-rose-900', icon: '📉' }
+            ].map(item => `
+                <div class="bg-white border border-slate-200 rounded-2xl p-4 flex items-center justify-between gap-3 shadow-xs">
+                    <div>
+                        <p class="text-xs font-medium text-slate-500">${item.label}</p>
+                        <p class="text-lg sm:text-xl font-bold text-slate-900 mt-0.5">${item.val}</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl ${item.badge} flex items-center justify-center text-lg shrink-0">${item.icon}</div>
+                </div>
+            `).join('');
+
+            const list = (classData.kasTransactions || [])
+                .filter(tx => kasFilter === 'Semua' || tx.type === kasFilter)
+                .slice()
+                .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+            const tbody = document.getElementById('kas-tx-tbody');
+            if (!list.length) {
+                tbody.innerHTML = `<tr><td colspan="${canEdit() ? 5 : 4}" class="py-6 px-4 text-center text-slate-500">Belum ada catatan transaksi kas.</td></tr>`;
+            } else {
+                tbody.innerHTML = list.map(tx => {
+                    const isMasuk = tx.type === 'Masuk';
+                    return `
+                        <tr class="hover:bg-stone-50/70">
+                            <td class="py-3 px-4 text-slate-500 whitespace-nowrap">${escapeHtml(tx.date)}</td>
+                            <td class="py-3 px-4">
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${isMasuk ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-100 text-rose-900'}">
+                                    ${isMasuk ? '+ Masuk' : '- Keluar'}
+                                </span>
+                            </td>
+                            <td class="py-3 px-4 font-medium text-slate-900">${escapeHtml(tx.description)}</td>
+                            <td class="py-3 px-4 text-right font-bold whitespace-nowrap ${isMasuk ? 'text-emerald-700' : 'text-rose-600'}">
+                                ${isMasuk ? '+' : '-'} ${formatRupiah(tx.amount)}
+                            </td>
+                            ${canEdit() ? `
+                                <td class="py-3 px-4 text-right space-x-1.5 whitespace-nowrap">
+                                    <button type="button" onclick="openKasModal('${tx.id}')" class="px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-xs font-semibold text-slate-700">Edit</button>
+                                    ${isAdmin() ? `<button type="button" onclick="deleteKasTransaction('${tx.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-xs font-semibold text-rose-700">Hapus</button>` : ''}
+                                </td>
+                            ` : ''}
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            renderKasDues();
+        }
+
+        function renderKasDues() {
+            const monthInput = document.getElementById('kas-dues-month');
+            if (monthInput) {
+                if (!monthInput.value) monthInput.value = selectedKasDuesMonth;
+                else selectedKasDuesMonth = monthInput.value;
+            }
+
+            if (!classData.kasDues || typeof classData.kasDues !== 'object') {
+                classData.kasDues = {};
+            }
+            const monthRecord = classData.kasDues[selectedKasDuesMonth] || {};
+            const weeklyNominal = Number(classData.settings.weeklyDues) || 5000;
+
+            let totalPaidWeeks = 0;
+            const tbody = document.getElementById('kas-dues-tbody');
+            if (!tbody) return;
+
+            tbody.innerHTML = classData.students.map((stu, idx) => {
+                const weeks = Array.isArray(monthRecord[stu.id]) ? monthRecord[stu.id] : [false, false, false, false];
+                const paidCount = weeks.filter(Boolean).length;
+                totalPaidWeeks += paidCount;
+
+                return `
+                    <tr class="hover:bg-stone-50/70">
+                        <td class="py-3 px-4 text-slate-500">${idx + 1}</td>
+                        <td class="py-3 px-4 font-semibold text-slate-900">${escapeHtml(stu.name)}</td>
+                        ${[0, 1, 2, 3].map(wIdx => {
+                            const paid = !!weeks[wIdx];
+                            return `
+                                <td class="py-3 px-4 text-center">
+                                    ${canEdit() ? `
+                                        <button type="button" onclick="toggleStudentKasDue('${stu.id}', ${wIdx})" class="w-7 h-7 rounded-lg border text-xs font-bold transition ${paid ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-white border-slate-300 text-slate-400 hover:bg-stone-100'}">
+                                            ${paid ? '✓' : '—'}
+                                        </button>
+                                    ` : `
+                                        <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg text-xs font-bold ${paid ? 'bg-emerald-100 text-emerald-900' : 'bg-stone-100 text-slate-400'}">
+                                            ${paid ? '✓' : '—'}
+                                        </span>
+                                    `}
+                                </td>
+                            `;
+                        }).join('')}
+                        <td class="py-3 px-4 text-right font-bold text-slate-800">
+                            ${paidCount}/4 <span class="text-[11px] font-normal text-slate-500">(${formatRupiah(paidCount * weeklyNominal)})</span>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            const statsEl = document.getElementById('kas-dues-stats');
+            if (statsEl) {
+                statsEl.textContent = `Tarif: ${formatRupiah(weeklyNominal)}/minggu • Terkumpul bulan ini: ${formatRupiah(totalPaidWeeks * weeklyNominal)}`;
+            }
+        }
+
+        async function toggleStudentKasDue(studentId, weekIndex) {
+            if (!canEdit()) return;
+            if (!classData.kasDues) classData.kasDues = {};
+            if (!classData.kasDues[selectedKasDuesMonth]) classData.kasDues[selectedKasDuesMonth] = {};
+            const current = Array.isArray(classData.kasDues[selectedKasDuesMonth][studentId])
+                ? [...classData.kasDues[selectedKasDuesMonth][studentId]]
+                : [false, false, false, false];
+            current[weekIndex] = !current[weekIndex];
+            classData.kasDues[selectedKasDuesMonth][studentId] = current;
+            renderKasDues();
+            await saveToCloud(true);
+        }
+
+        function openKasModal(id = '') {
+            const item = (classData.kasTransactions || []).find(t => t.id === id);
+            document.getElementById('modal-kas-title').textContent = item ? 'Edit Transaksi Uang Kas' : 'Catat Transaksi Uang Kas';
+            document.getElementById('kas-id').value = item ? item.id : '';
+            document.getElementById('kas-type').value = item ? item.type : 'Masuk';
+            document.getElementById('kas-date').value = item ? item.date : new Date().toISOString().slice(0, 10);
+            document.getElementById('kas-amount').value = item ? item.amount : '';
+            document.getElementById('kas-desc').value = item ? item.description : '';
+            openModal('modal-kas');
+        }
+
+        async function saveKasTransaction(e) {
+            e.preventDefault();
+            const id = document.getElementById('kas-id').value;
+            const payload = {
+                id: id || 'kas-' + Date.now(),
+                type: document.getElementById('kas-type').value,
+                date: document.getElementById('kas-date').value,
+                amount: parseInt(document.getElementById('kas-amount').value, 10) || 0,
+                description: document.getElementById('kas-desc').value.trim()
+            };
+
+            if (!Array.isArray(classData.kasTransactions)) classData.kasTransactions = [];
+            if (id) {
+                const idx = classData.kasTransactions.findIndex(t => t.id === id);
+                if (idx !== -1) classData.kasTransactions[idx] = payload;
+            } else {
+                classData.kasTransactions.unshift(payload);
+            }
+
+            closeModal('modal-kas');
+            renderAll();
+            await saveToCloud(true);
+        }
+
+        function deleteKasTransaction(id) {
+            openConfirm('Hapus catatan transaksi kas ini?', async () => {
+                classData.kasTransactions = (classData.kasTransactions || []).filter(t => t.id !== id);
+                renderAll();
+                await saveToCloud(true);
+            });
         }
 
         // ==================== RENDER PENGUMUMAN ====================
@@ -1807,163 +2581,6 @@
             });
         }
 
-        // ==================== RENDER & KELOLA ABSENSI HARIAN ====================
-        function getAttendanceForDate(dateStr) {
-            const saved = (classData.attendance && classData.attendance[dateStr]) ? classData.attendance[dateStr] : {};
-            const result = {};
-            classData.students.forEach(stu => {
-                const entry = saved[stu.id] || {};
-                result[stu.id] = {
-                    status: entry.status || 'Hadir',
-                    note: entry.note || ''
-                };
-            });
-            return result;
-        }
-
-        function onAttendanceDateChange() {
-            const input = document.getElementById('attendance-date');
-            if (input && input.value) {
-                selectedAttendanceDate = input.value;
-            }
-            draftAttendance = getAttendanceForDate(selectedAttendanceDate);
-            renderAttendance();
-        }
-
-        function setStudentAttendanceStatus(studentId, status) {
-            if (!canEdit()) return;
-            if (!draftAttendance[studentId]) {
-                draftAttendance[studentId] = { status: 'Hadir', note: '' };
-            }
-            draftAttendance[studentId].status = status;
-            renderAttendance();
-        }
-
-        function setStudentAttendanceNote(studentId, note) {
-            if (!canEdit()) return;
-            if (!draftAttendance[studentId]) {
-                draftAttendance[studentId] = { status: 'Hadir', note: '' };
-            }
-            draftAttendance[studentId].note = note;
-        }
-
-        function markAllPresent() {
-            if (!canEdit()) return;
-            classData.students.forEach(stu => {
-                draftAttendance[stu.id] = {
-                    status: 'Hadir',
-                    note: draftAttendance[stu.id] ? draftAttendance[stu.id].note : ''
-                };
-            });
-            renderAttendance();
-            showToast('Semua siswa ditandai Hadir. Klik Simpan Absensi untuk mengunggah.');
-        }
-
-        async function saveAttendanceToCloud() {
-            if (!canEdit()) return;
-            if (!classData.attendance || typeof classData.attendance !== 'object') {
-                classData.attendance = {};
-            }
-            classData.attendance[selectedAttendanceDate] = JSON.parse(JSON.stringify(draftAttendance));
-            renderAttendance();
-            await saveToCloud(true);
-        }
-
-        function renderAttendance() {
-            const dateInput = document.getElementById('attendance-date');
-            if (dateInput && dateInput.value !== selectedAttendanceDate) {
-                dateInput.value = selectedAttendanceDate;
-            }
-
-            if (!Object.keys(draftAttendance).length && classData.students.length) {
-                draftAttendance = getAttendanceForDate(selectedAttendanceDate);
-            } else {
-                classData.students.forEach(stu => {
-                    if (!draftAttendance[stu.id]) {
-                        const saved = (classData.attendance && classData.attendance[selectedAttendanceDate] && classData.attendance[selectedAttendanceDate][stu.id]) || {};
-                        draftAttendance[stu.id] = { status: saved.status || 'Hadir', note: saved.note || '' };
-                    }
-                });
-            }
-
-            const counts = { Hadir: 0, Sakit: 0, Izin: 0, Alfa: 0 };
-            classData.students.forEach(stu => {
-                const st = (draftAttendance[stu.id] && draftAttendance[stu.id].status) || 'Hadir';
-                if (counts[st] !== undefined) counts[st]++;
-                else counts.Hadir++;
-            });
-
-            const summaryItems = [
-                { label: 'Hadir', count: counts.Hadir, badge: 'bg-emerald-100 text-emerald-900', icon: '✅' },
-                { label: 'Sakit', count: counts.Sakit, badge: 'bg-amber-100 text-amber-900', icon: '🤒' },
-                { label: 'Izin', count: counts.Izin, badge: 'bg-sky-100 text-sky-900', icon: '📝' },
-                { label: 'Alfa', count: counts.Alfa, badge: 'bg-rose-100 text-rose-900', icon: '❌' }
-            ];
-
-            document.getElementById('attendance-summary').innerHTML = summaryItems.map(item => `
-                <div class="bg-white border border-slate-200 rounded-2xl p-3.5 flex items-center justify-between shadow-xs">
-                    <div class="flex items-center gap-2.5">
-                        <span class="text-base">${item.icon}</span>
-                        <span class="text-xs sm:text-sm font-semibold text-slate-700">${item.label}</span>
-                    </div>
-                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${item.badge}">${item.count}</span>
-                </div>
-            `).join('');
-
-            const statuses = [
-                { key: 'Hadir', activeClass: 'bg-emerald-700 text-white border-emerald-700' },
-                { key: 'Sakit', activeClass: 'bg-amber-600 text-white border-amber-600' },
-                { key: 'Izin', activeClass: 'bg-sky-600 text-white border-sky-600' },
-                { key: 'Alfa', activeClass: 'bg-rose-600 text-white border-rose-600' }
-            ];
-
-            const statusBadgeMap = {
-                Hadir: 'bg-emerald-100 text-emerald-900',
-                Sakit: 'bg-amber-100 text-amber-900',
-                Izin: 'bg-sky-100 text-sky-900',
-                Alfa: 'bg-rose-100 text-rose-900'
-            };
-
-            const tbody = document.getElementById('attendance-tbody');
-            if (!classData.students.length) {
-                tbody.innerHTML = `<tr><td colspan="5" class="py-6 px-4 text-center text-slate-500">Belum ada data siswa.</td></tr>`;
-                return;
-            }
-
-            tbody.innerHTML = classData.students.map((stu, idx) => {
-                const record = draftAttendance[stu.id] || { status: 'Hadir', note: '' };
-                return `
-                    <tr class="hover:bg-stone-50/70">
-                        <td class="py-3 px-4 text-slate-500">${idx + 1}</td>
-                        <td class="py-3 px-4 font-semibold text-slate-900">${escapeHtml(stu.name)}</td>
-                        <td class="py-3 px-4">
-                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${stu.role === 'Anggota' ? 'bg-stone-100 text-slate-700' : 'bg-amber-100 text-amber-900'}">${escapeHtml(stu.role)}</span>
-                        </td>
-                        <td class="py-3 px-4">
-                            ${canEdit() ? `
-                                <div class="flex flex-wrap gap-1.5">
-                                    ${statuses.map(st => `
-                                        <button type="button" onclick="setStudentAttendanceStatus('${stu.id}', '${st.key}')" class="px-2.5 py-1 rounded-lg border text-[11px] font-bold transition ${record.status === st.key ? st.activeClass : 'bg-white border-slate-200 text-slate-600 hover:bg-stone-100'}">
-                                            ${st.key}
-                                        </button>
-                                    `).join('')}
-                                </div>
-                            ` : `
-                                <span class="px-2.5 py-1 rounded-full text-xs font-bold ${statusBadgeMap[record.status] || statusBadgeMap.Hadir}">${escapeHtml(record.status)}</span>
-                            `}
-                        </td>
-                        <td class="py-3 px-4">
-                            ${canEdit() ? `
-                                <input type="text" value="${escapeHtml(record.note)}" oninput="setStudentAttendanceNote('${stu.id}', this.value)" placeholder="Catatan (opsional)..." class="w-full min-w-[140px] px-2.5 py-1 rounded-lg border border-slate-200 text-xs">
-                            ` : `
-                                <span class="text-slate-600">${escapeHtml(record.note || '-')}</span>
-                            `}
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-        }
-
         // ==================== RENDER STRUKTUR & DAFTAR SISWA ====================
         function renderStudents() {
             const officerRoles = ['Ketua Kelas', 'Wakil Ketua', 'Sekretaris', 'Bendahara'];
@@ -2064,6 +2681,7 @@
             document.getElementById('set-school-name').value = s.schoolName;
             document.getElementById('set-homeroom').value = s.homeroomTeacher;
             document.getElementById('set-room').value = s.room;
+            document.getElementById('set-weekly-dues').value = s.weeklyDues || 5000;
             document.getElementById('set-hero-photo-data').value = s.heroPhoto || '';
             document.getElementById('set-smk-logo-data').value = s.smkLogo || '';
             document.getElementById('set-class-logo-data').value = s.classLogo || '';
@@ -2162,6 +2780,7 @@
                 schoolName: document.getElementById('set-school-name').value.trim(),
                 homeroomTeacher: document.getElementById('set-homeroom').value.trim(),
                 room: document.getElementById('set-room').value.trim(),
+                weeklyDues: parseInt(document.getElementById('set-weekly-dues').value, 10) || 5000,
                 heroPhoto: document.getElementById('set-hero-photo-data').value || classData.settings.heroPhoto,
                 smkLogo: document.getElementById('set-smk-logo-data').value || '',
                 classLogo: document.getElementById('set-class-logo-data').value || '',
@@ -2248,6 +2867,8 @@
             renderRoleStatusBar();
             renderStats();
             renderAttendance();
+            renderAttendanceRecap();
+            renderKas();
             renderAnnouncements();
             renderTasks();
             renderSchedule();
@@ -2261,7 +2882,6 @@
             updateThemeButtonUI();
             renderAll();
             syncFromCloud(false);
-            // Auto-polling sinkronisasi setiap 5 detik antar perangkat
             setInterval(() => {
                 syncFromCloud(false);
             }, 5000);
